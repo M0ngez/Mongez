@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/core/widgets/app_network_image.dart';
+import 'package:mongez/core/widgets/fade_slide_in.dart';
 import 'package:mongez/core/widgets/favorite_button.dart';
 import 'package:mongez/features/shared/workers/data/models/worker_model.dart';
 import 'package:mongez/generated/l10n.dart';
@@ -27,130 +28,183 @@ class DetailsHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final tt = theme.textTheme;
     return SliverToBoxAdapter(
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: AppGradients.brand,
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(28),
+      child: FadeSlideIn(
+        offset: 24,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: AppGradients.brand,
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
           ),
-        ),
-        padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 12, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _CircleButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: () => Navigator.maybePop(context),
-                ),
-                const Spacer(),
-                if (isCustomer)
-                  FavoriteButton(workerId: worker.userId ?? worker.id),
-              ],
+          // Clip so the radial highlight below stays inside the rounded
+          // hero shape.
+          clipBehavior: Clip.antiAlias,
+          // Faint radial highlight so the hero reads as a lit surface
+          // rather than a flat color block.
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(-0.6, -0.9),
+                radius: 1.4,
+                colors: [
+                  Colors.white.withValues(alpha: 0.14),
+                  Colors.white.withValues(alpha: 0),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.16),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                MediaQuery.of(context).padding.top + 12,
+                20,
+                28,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _CircleButton(
+                        icon: Icons.arrow_back_rounded,
+                        onTap: () => Navigator.maybePop(context),
+                      ),
+                      const Spacer(),
+                      if (isCustomer)
+                        FavoriteButton(workerId: worker.userId ?? worker.id),
+                    ],
                   ),
-                  // Foreground border so the photo fills the circle
-                  // edge-to-edge (a decoration border pads the child
-                  // and leaves a ring).
-                  foregroundDecoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.5), width: 2,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: worker.profileImage != null
-                      ? AppNetworkImage(
-                          imageUrl: worker.profileImage!,
-                          fit: BoxFit.cover,
-                          cacheWidth: 84,
-                          errorWidget: (_, e, s) => const Icon(
-                            Icons.person, size: 40, color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.person, size: 40, color: Colors.white),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
+                  const SizedBox(height: 14),
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      // Elegant avatar: white ring + soft drop shadow +
+                      // verified badge overlaid on the corner.
+                      Stack(
+                        clipBehavior: Clip.none,
                         children: [
-                          Expanded(
-                            child: Text(
+                          Container(
+                            width: 92,
+                            height: 92,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.16),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            // Foreground border so the photo fills the
+                            // circle edge-to-edge (a decoration border
+                            // pads the child and leaves a ring).
+                            foregroundDecoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(
+                                BorderSide(color: Colors.white, width: 3),
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: worker.profileImage != null
+                                ? AppNetworkImage(
+                                    imageUrl: worker.profileImage!,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 92,
+                                    errorWidget: (_, e, s) => const Icon(
+                                      Icons.person,
+                                      size: 44,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.person,
+                                    size: 44,
+                                    color: Colors.white,
+                                  ),
+                          ),
+                          if (worker.isVerified)
+                            Positioned(
+                              bottom: -2,
+                              right: -2,
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.verified_rounded,
+                                  color: AppColors.accent,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: tt.titleLarge?.copyWith(
                                 color: Colors.white,
-                                fontSize: 22,
+                                fontSize: 23,
                                 fontWeight: FontWeight.w800,
+                                height: 1.2,
                               ),
                             ),
-                          ),
-                          if (worker.isVerified)
-                            const Padding(
-                              padding: EdgeInsets.only(left: 4),
-                              child: Icon(
-                                Icons.verified_rounded,
-                                color: Colors.white, size: 22,
+                            if (profession.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  profession,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.bodyMedium?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.95),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                _GlassChip(
+                                  icon: Icons.star_rounded,
+                                  iconColor: AppColors.highlight,
+                                  text:
+                                      '${worker.averageRating.toStringAsFixed(1)} '
+                                      '(${worker.completedJobs})',
+                                ),
+                                if (location.isNotEmpty)
+                                  _GlassChip(
+                                    icon: Icons.place_outlined,
+                                    text: location,
+                                  ),
+                                if (worker.isFeatured)
+                                  _GlassChip(
+                                    icon: Icons.workspace_premium_outlined,
+                                    iconColor: AppColors.highlight,
+                                    text: lang.topRated,
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
-                      if (profession.isNotEmpty)
-                        Text(
-                          profession,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.bodyMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.95),
-                            fontWeight: FontWeight.w600,
-                          ),
+                          ],
                         ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          _GlassChip(
-                            icon: Icons.star_rounded,
-                            iconColor: Colors.amber.shade300,
-                            text: '${worker.averageRating.toStringAsFixed(1)} '
-                                '(${worker.completedJobs})',
-                          ),
-                          if (location.isNotEmpty)
-                            _GlassChip(
-                              icon: Icons.place_outlined,
-                              text: location,
-                            ),
-                          if (worker.isFeatured)
-                            _GlassChip(
-                              icon: Icons.workspace_premium_outlined,
-                              iconColor: Colors.amber.shade200,
-                              text: lang.topRated,
-                            ),
-                        ],
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );

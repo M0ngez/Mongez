@@ -9,38 +9,26 @@ class CheckoutSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final lang = S.of(context);
     return BlocBuilder<CheckoutCubit, CheckoutState>(
       builder: (context, state) {
         final isLoading = state is CheckoutLoading;
+        final cs = Theme.of(context).colorScheme;
         return SizedBox(
           width: double.infinity,
-          height: 50,
+          height: 52,
           child: ElevatedButton(
             onPressed: isLoading ? null : onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colorScheme.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
             child: isLoading
                 ? SizedBox(
-                    height: 24,
-                    width: 24,
+                    height: 22,
+                    width: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: colorScheme.onPrimary,
+                      color: cs.onPrimary,
                     ),
                   )
-                : Text(
-                    lang.placeOrder,
-                    style: TextStyle(
-                        color: colorScheme.onPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  ),
+                : Text(lang.placeOrder),
           ),
         );
       },

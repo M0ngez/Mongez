@@ -7,6 +7,7 @@ import 'package:mongez/core/locale/localization_cubit.dart';
 import 'package:mongez/core/network/api_service.dart';
 import 'package:mongez/core/routing/navigation_service.dart';
 import 'package:mongez/core/session/guest_session.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/core/theme/theme_cubit.dart';
 import 'package:mongez/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -146,149 +147,139 @@ class _SettingsScreenState extends State<SettingsScreen>
         .languageCode;
 
     final lang = S.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(lang.settings)),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isDark ? Icons.dark_mode : Icons.light_mode,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      lang.darkMode,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  Switch(
-                    value: isDark,
-                    onChanged: (value) {
-                      context.read<ThemeCubit>().setTheme(value);
-                    },
-                  ),
-                ],
-              ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          _SettingsTile(
+            icon: isDark ? Icons.dark_mode : Icons.light_mode,
+            title: lang.darkMode,
+            trailing: Switch(
+              value: isDark,
+              onChanged: (value) {
+                context.read<ThemeCubit>().setTheme(value);
+              },
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.language,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      lang.language,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  DropdownButton<String>(
-                    value: currentLocale,
-                    underline: const SizedBox(),
-                    items: [
-                      DropdownMenuItem(value: 'ar', child: Text(lang.arabic)),
-                      DropdownMenuItem(value: 'en', child: Text(lang.english)),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        context.read<LocalizationCubit>().changeLanguage(value);
-                        _syncLanguage(value);
-                      }
-                    },
-                  ),
-                ],
-              ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsTile(
+            icon: Icons.language,
+            title: lang.language,
+            trailing: DropdownButton<String>(
+              value: currentLocale,
+              underline: const SizedBox(),
+              style: tt.titleMedium?.copyWith(color: cs.onSurface),
+              items: [
+                DropdownMenuItem(value: 'ar', child: Text(lang.arabic)),
+                DropdownMenuItem(value: 'en', child: Text(lang.english)),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<LocalizationCubit>().changeLanguage(value);
+                  _syncLanguage(value);
+                }
+              },
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: InkWell(
-                onTap: () => launchUrl(
-                  Uri.parse('https://mongez-psi.vercel.app/privacy'),
-                  mode: LaunchMode.externalApplication,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.privacy_tip_outlined,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        lang.privacyPolicy,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-              ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsTile(
+            icon: Icons.privacy_tip_outlined,
+            title: lang.privacyPolicy,
+            onTap: () => launchUrl(
+              Uri.parse('https://mongez-psi.vercel.app/privacy'),
+              mode: LaunchMode.externalApplication,
             ),
-            // Destructive, and meaningless for a guest session — last row,
-            // below the informational links.
-            if (!GuestSession.isGuest) ...[
-              const SizedBox(height: 16),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: InkWell(
-                  onTap: _openDeletionPage,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.delete_forever_outlined,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          lang.deleteAccount,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .error,
-                                  ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          ),
+          // Destructive, and meaningless for a guest session — last row,
+          // below the informational links.
+          if (!GuestSession.isGuest) ...[
+            const SizedBox(height: 12),
+            _SettingsTile(
+              icon: Icons.delete_forever_outlined,
+              title: lang.deleteAccount,
+              tint: cs.error,
+              onTap: _openDeletionPage,
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One premium settings row: soft-tinted icon circle + label + trailing
+/// control/chevron, on a themed surface card.
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget? trailing;
+  final Color? tint;
+  final VoidCallback? onTap;
+
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    this.trailing,
+    this.tint,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final color = tint ?? cs.primary;
+
+    return Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: isDark ? AppShadows.cardDark : AppShadows.card,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(icon, color: color, size: 22),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: tint,
+                    ),
+                  ),
+                ),
+                trailing ??
+                    Icon(
+                       Icons.chevron_right_rounded,
+                      color: color.withValues(alpha: 0.6),
+                    ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/auth/bloc/auth_cubit.dart';
 import 'package:mongez/features/auth/models/auth.dart';
 import 'package:mongez/features/auth/screens/google_sign_in_screen.dart';
@@ -40,13 +41,13 @@ class PendingVerificationScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isRejected
                         ? cs.error.withValues(alpha: 0.1)
-                        : Colors.amber.withValues(alpha: 0.1),
+                        : AppColors.warning.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     isRejected ? Icons.block_outlined : Icons.hourglass_top_outlined,
                     size: 64,
-                    color: isRejected ? cs.error : Colors.amber[700],
+                    color: isRejected ? cs.error : AppColors.warning,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -72,10 +73,10 @@ class PendingVerificationScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: cs.error.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: cs.error.withValues(alpha: 0.3)),
                     ),
                     child: Column(

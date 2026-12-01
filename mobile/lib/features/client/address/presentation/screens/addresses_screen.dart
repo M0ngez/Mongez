@@ -153,11 +153,13 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Text(
                 lang.deliveryAddress,
-                style: theme.textTheme.titleLarge?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
                 ),
               ),
             ),
@@ -166,7 +168,7 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
             SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                   child: SkeletonAddressCard(),
                 );
               }, childCount: 3),
@@ -179,14 +181,16 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.cloud_off,
+                      Icons.cloud_off_rounded,
                       size: 48,
-                      color: AppColors.textTertiary,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       lang.failedToLoad,
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextButton.icon(
@@ -205,18 +209,23 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.location_off_outlined,
-                      size: 64,
-                      color: AppColors.textTertiary,
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.location_off_outlined,
+                        size: 44,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       lang.noAddresses,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 16,
-                      ),
+                      style: theme.textTheme.titleMedium,
                     ),
                     // const SizedBox(height: 32),
                     // CustomButton(
@@ -242,7 +251,7 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
                 final bool isSelected = _selectedId == item.id;
                 return Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 20,
                     vertical: 6,
                   ),
                   child: Stack(
@@ -259,9 +268,11 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
                           });
                         },
                       ),
-                      Positioned(
-                        top: -4,
-                        right: -4,
+                      // Anchored to the card's top-end so the delete chip
+                      // stays on the correct side in RTL.
+                      PositionedDirectional(
+                        top: -6,
+                        end: -6,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -300,7 +311,7 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
             ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               child: Column(
                 children: [
                   CustomButton(
@@ -318,13 +329,11 @@ class _SavedAddressPageState extends State<SavedAddressPage> {
                       }
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   if (_selectedId != null)
                     CustomButton(
                       text: lang.apply,
                       onPressed: _applySelection,
-                      backgroundColor: AppColors.primary,
-                      textColor: AppColors.white,
                     ),
                 ],
               ),

@@ -91,7 +91,7 @@ class _AudioTileState extends State<AudioTile> {
               ),
               child: Icon(
                 _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
+                color: cs.onPrimary,
                 size: 22,
               ),
             ),

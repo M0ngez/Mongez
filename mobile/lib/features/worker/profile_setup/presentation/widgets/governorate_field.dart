@@ -37,8 +37,8 @@ class GovernorateField extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: colorScheme.errorContainer.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(14),
+                color: colorScheme.error.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
                 children: [

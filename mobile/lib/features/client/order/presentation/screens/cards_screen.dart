@@ -45,25 +45,12 @@ class _CardsScreenState extends State<CardsScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                children: [
-                  Divider(
-                    thickness: 1,
-                    color: textTheme.bodySmall?.color?.withValues(alpha: 0.3),
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        lang.cards,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Text(
+                lang.cards,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -86,10 +73,10 @@ class _CardsScreenState extends State<CardsScreen> {
 
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
               child: Column(
                 children: [
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 16),
                   CustomButton(
                     text: lang.addNewCard,
                     onPressed: () {
@@ -103,11 +90,11 @@ class _CardsScreenState extends State<CardsScreen> {
                     backgroundColor: colorScheme.primary,
                     textColor: colorScheme.onPrimary,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
                   CustomButton(
                     text: lang.apply,
                     onPressed: () {},
-                    backgroundColor: theme.cardColor,
+                    backgroundColor: colorScheme.surface,
                     textColor: colorScheme.primary,
                     hasBorder: true,
                     borderColor: colorScheme.primary,
@@ -121,4 +108,3 @@ class _CardsScreenState extends State<CardsScreen> {
     );
   }
 }
-

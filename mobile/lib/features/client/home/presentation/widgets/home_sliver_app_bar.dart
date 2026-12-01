@@ -61,73 +61,110 @@ class _CustomSliverAppBarHomeState extends State<CustomSliverAppBarHome> {
           floating: true,
           snap: true,
           elevation: 0,
-          toolbarHeight: 84,
+          scrolledUnderElevation: 0,
+          toolbarHeight: 112,
           automaticallyImplyLeading: false,
           titleSpacing: 0,
           title: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _Avatar(
-                  imageUrl: user.profileImage,
-                  fallbackInitial: displayName,
+                // Top row: location chip on the start, notification bell on the end.
+                Row(
+                  children: [
+                    if (location.isNotEmpty)
+                      _LocationChip(location: location)
+                    else
+                      const SizedBox.shrink(),
+                    const Spacer(),
+                    const _NotificationBell(),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        lang.hello(displayName),
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurface.withValues(alpha: 0.55),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      if (location.isNotEmpty)
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on_rounded,
-                              size: 14,
-                              color: cs.primary,
+                const SizedBox(height: 12),
+                // Greeting block + avatar with a primary-tinted ring.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            lang.hello(displayName),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.headlineMedium?.copyWith(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
                             ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                location,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tt.titleSmall?.copyWith(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                          ),
+                          if (location.isEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.bodyMedium?.copyWith(
+                                color: cs.onSurface.withValues(alpha: 0.55),
                               ),
                             ),
                           ],
-                        )
-                      else
-                        Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.titleSmall?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                    ],
-                  ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _Avatar(
+                      imageUrl: user.profileImage,
+                      fallbackInitial: displayName,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                const _NotificationBell(),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _LocationChip extends StatelessWidget {
+  final String location;
+  const _LocationChip({required this.location});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
+
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.location_on_rounded, size: 16, color: cs.primary),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelMedium?.copyWith(
+                color: cs.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -145,24 +182,28 @@ class _Avatar extends StatelessWidget {
         : '?';
 
     return Container(
-      width: 44,
-      height: 44,
+      width: 50,
+      height: 50,
       decoration: BoxDecoration(
         color: cs.primaryContainer,
         shape: BoxShape.circle,
       ),
       // Foreground border so the photo fills the circle edge-to-edge
-      // (a decoration border pads the child and leaves a ring).
+      // (a decoration border pads the child and leaves a ring) —
+      // styled as a soft primary-tinted ring.
       foregroundDecoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: cs.outline.withValues(alpha: 0.4)),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.45),
+          width: 2,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: imageUrl != null
           ? AppNetworkImage(
               imageUrl: imageUrl!,
               fit: BoxFit.cover,
-              cacheWidth: 44,
+              cacheWidth: 50,
               placeholder: (_, _) => _initialBadge(cs, initial),
               errorWidget: (_, _, _) => _initialBadge(cs, initial),
             )
@@ -176,7 +217,7 @@ class _Avatar extends StatelessWidget {
       style: TextStyle(
         color: cs.onPrimaryContainer,
         fontWeight: FontWeight.w700,
-        fontSize: 16,
+        fontSize: 17,
       ),
     ),
   );

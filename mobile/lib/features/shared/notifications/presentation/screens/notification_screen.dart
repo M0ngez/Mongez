@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mongez/core/routing/navigation_service.dart';
 import 'package:mongez/core/session/guest_session.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/core/widgets/guest_empty_state.dart';
 import 'package:mongez/features/shared/notifications/data/models/notification_model.dart';
 import 'package:mongez/features/shared/notifications/presentation/cubit/notification_cubit.dart';
@@ -52,9 +53,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = S.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         title: Text(lang.notifications),
         centerTitle: true,
@@ -63,9 +67,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
             builder: (context, state) {
               if (state is NotificationSuccess &&
                   state.notifications.any((n) => !n.isRead)) {
-                return TextButton(
-                  onPressed: () => context.read<NotificationCubit>().markAllAsRead(),
-                  child: Text(lang.markAllRead),
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: TextButton(
+                    onPressed: () =>
+                        context.read<NotificationCubit>().markAllAsRead(),
+                    child: Text(lang.markAllRead),
+                  ),
                 );
               }
               return const SizedBox();
@@ -92,7 +100,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               state is NotificationLoading ||
               state is NotificationCountChanged) {
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               itemCount: 6,
               itemBuilder: (context, index) => const SkeletonNotificationTile(),
             );
@@ -104,9 +112,21 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.notifications_none, size: 64, color: Colors.grey.shade300),
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        size: 44,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 16),
-                    Text(lang.noNotifications, style: TextStyle(color: Colors.grey.shade500)),
+                    Text(lang.noNotifications, style: tt.titleMedium),
                   ],
                 ),
               );
@@ -115,9 +135,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
               onRefresh: () => context.read<NotificationCubit>().refresh(),
               child: ListView.separated(
                 controller: _scrollController,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 itemCount: notifications.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) => _NotificationTile(notif: notifications[index]),
               ),
             );
@@ -127,7 +147,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(state.errorMessage, textAlign: TextAlign.center),
+                  Icon(Icons.wifi_off_rounded,
+                      size: 48, color: cs.onSurfaceVariant),
+                  const SizedBox(height: 12),
+                  Text(
+                    state.errorMessage,
+                    textAlign: TextAlign.center,
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => context.read<NotificationCubit>().refresh(),
@@ -152,69 +179,114 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = S.of(context);
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
     final isUnread = !notif.isRead;
+    // Soft tint by source when the payload carries a type: pushes get the
+    // accent wash, in-app items the brand primary wash.
+    final isPush = notif.type == 'push';
+    final tint = isPush ? AppColors.accentDark : cs.primary;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isUnread
-              ? theme.colorScheme.primary.withValues(alpha: 0.1)
-              : Colors.grey.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          isUnread ? Icons.notifications : Icons.notifications_none,
-          color: isUnread ? theme.colorScheme.primary : Colors.grey,
-          size: 20,
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: isDark ? AppShadows.cardDark : AppShadows.card,
       ),
-      title: Text(
-        notif.title,
-        style: textTheme.bodyMedium?.copyWith(
-          fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 4),
-          Text(
-            notif.message,
-            style: textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (notif.createdAt != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              _formatTime(notif.createdAt!, lang),
-              style: textTheme.bodySmall?.copyWith(
-                color: Colors.grey.shade400,
-                fontSize: 11,
-              ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            if (isUnread) {
+              context.read<NotificationCubit>().markAsRead(notif.id);
+            }
+            if (notif.orderId != null) {
+              _navigateToOrder(context, notif.orderId!);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: tint.withValues(alpha: isUnread ? 0.15 : 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isPush
+                        ? Icons.notifications_active_outlined
+                        : Icons.notifications_outlined,
+                    color: isUnread ? tint : cs.onSurfaceVariant,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        notif.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.titleMedium?.copyWith(
+                          fontWeight:
+                              isUnread ? FontWeight.w800 : FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        notif.message,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      if (notif.createdAt != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _formatTime(notif.createdAt!, lang),
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurface.withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (isUnread) ...[
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: cs.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: cs.primary.withValues(alpha: 0.45),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ],
+          ),
+        ),
       ),
-      trailing: isUnread
-          ? Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
-            )
-          : null,
-      onTap: () {
-        if (isUnread) {
-          context.read<NotificationCubit>().markAsRead(notif.id);
-        }
-        if (notif.orderId != null) {
-          _navigateToOrder(context, notif.orderId!);
-        }
-      },
     );
   }
 

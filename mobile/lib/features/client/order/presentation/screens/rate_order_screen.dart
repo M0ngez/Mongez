@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mongez/core/constants/endpoints.dart';
 import 'package:mongez/core/error/failure.dart';
+import 'package:mongez/core/theme/app_colors.dart';
+import 'package:mongez/core/widgets/app_network_image.dart';
 import 'package:mongez/features/client/order/data/models/order_model.dart';
 import 'package:mongez/features/client/order/presentation/cubit/customer_orders_cubit.dart';
 import 'package:mongez/features/worker/home/presentation/cubit/worker_stats_cubit.dart';
@@ -80,42 +82,99 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
   Widget build(BuildContext context) {
     final lang = S.of(context);
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final isLight = theme.brightness == Brightness.light;
+    final avatar = widget.order.workerImage;
 
     return Scaffold(
       appBar: CustomAppBar(title: lang.rateService),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.order.categoryName ?? 'Order #${widget.order.id}',
-              style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            if (widget.order.workerName != null)
-              Text(
-                '${lang.serviceProvider}: ${widget.order.workerName}',
-                style: textTheme.bodySmall,
+            // ─── Service / provider card ─────────────────────────────
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: isLight ? AppShadows.card : AppShadows.cardDark,
               ),
-            const SizedBox(height: 24),
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(5, (i) {
-                  return GestureDetector(
-                    onTap: _submitting ? null : () => setState(() => _stars = i + 1),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        i < _stars ? Icons.star : Icons.star_border,
-                        size: 44,
-                        color: Colors.amber,
-                      ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
                     ),
-                  );
-                }),
+                    child: ClipOval(
+                      child: avatar != null && avatar.isNotEmpty
+                          ? AppNetworkImage(
+                              imageUrl: avatar,
+                              width: 72,
+                              height: 72,
+                              fit: BoxFit.cover,
+                              cacheWidth: 72,
+                              errorWidget: (_, _, _) =>
+                                  Icon(Icons.person, size: 40, color: cs.primary),
+                            )
+                          : SizedBox(
+                              width: 72,
+                              height: 72,
+                              child: Icon(Icons.person, size: 40, color: cs.primary),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    widget.order.categoryName ?? 'Order #${widget.order.id}',
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (widget.order.workerName != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '${lang.serviceProvider}: ${widget.order.workerName}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (i) {
+                      return GestureDetector(
+                        onTap: _submitting
+                            ? null
+                            : () => setState(() => _stars = i + 1),
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 150),
+                            child: Icon(
+                              i < _stars
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              key: ValueKey('$i-${i < _stars}'),
+                              size: 42,
+                              color: i < _stars
+                                  ? AppColors.highlight
+                                  : cs.onSurface.withValues(alpha: 0.25),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),
@@ -124,30 +183,29 @@ class _RateOrderScreenState extends State<RateOrderScreen> {
               enabled: !_submitting,
               maxLines: 4,
               maxLength: 500,
+              style: textTheme.bodyLarge?.copyWith(color: cs.onSurface),
+              cursorColor: cs.primary,
               decoration: InputDecoration(
                 hintText: lang.reviewHint,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                counterStyle: textTheme.labelSmall?.copyWith(
+                  color: cs.onSurface.withValues(alpha: 0.5),
                 ),
-                contentPadding: const EdgeInsets.all(16),
               ),
             ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              height: 48,
+              height: 52,
               child: ElevatedButton(
                 onPressed: (_stars == 0 || _submitting) ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
                 child: _submitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: cs.onPrimary,
+                        ),
                       )
                     : Text(lang.submitRating),
               ),

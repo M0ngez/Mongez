@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mongez/core/theme/app_colors.dart';
 
 class CustomIndicator extends StatelessWidget {
   final bool active;
@@ -7,11 +6,13 @@ class CustomIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return AnimatedContainer(
-      duration: Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(100),
-        color: active ? AppColors.primary : Colors.grey,
+        color: active ? cs.primary : cs.primary.withValues(alpha: 0.3),
       ),
       width: active ? 30 : 10,
       height: 10,

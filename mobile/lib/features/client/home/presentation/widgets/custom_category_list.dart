@@ -23,7 +23,7 @@ class CategoryList extends StatelessWidget {
               height: width * 0.34,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 0),
                 itemCount: 5,
                 itemBuilder: (_, _) => const SkeletonCategory(),
               ),
@@ -32,7 +32,15 @@ class CategoryList extends StatelessWidget {
         }
 
         if (state is CategoriesFailure) {
-          return Center(child: Text(state.errorMessage));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Text(
+                state.errorMessage,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+          );
         }
 
         if (state is CategoriesSuccess) {
@@ -42,7 +50,7 @@ class CategoryList extends StatelessWidget {
               height: width * 0.34,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 0),
                 itemCount: state.categories.length,
                 itemBuilder: (_, index) {
                   final category = state.categories[index];

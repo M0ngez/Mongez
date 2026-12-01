@@ -23,52 +23,53 @@ class SelectableCard extends StatelessWidget {
     final lang = S.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final tt = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
         padding: const EdgeInsets.all(16),
+        constraints: const BoxConstraints(minHeight: 72),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.06)
+              ? cs.primary.withValues(alpha: isDark ? 0.16 : 0.06)
               : cs.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.5)
-                : cs.outline,
-            width: isSelected ? 1.5 : 1,
+            color: isSelected ? cs.primary : cs.outline,
+            width: isSelected ? 1.6 : 1,
           ),
-          boxShadow: [
-            if (!isSelected)
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            if (isSelected)
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.12),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-          ],
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: cs.primary.withValues(alpha: 0.14),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : isDark
+                  ? AppShadows.cardDark
+                  : AppShadows.card,
         ),
         child: Row(
           children: [
             Container(
+              width: 44,
+              height: 44,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.primary.withValues(alpha: 0.12)
+                    ? cs.primary.withValues(alpha: 0.14)
                     : cs.surfaceContainerHighest,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 Icons.location_on_outlined,
-                color: isSelected ? AppColors.primary : cs.onSurfaceVariant,
-                size: 20,
+                color: isSelected ? cs.primary : cs.onSurfaceVariant,
+                size: 22,
               ),
             ),
 
@@ -81,11 +82,15 @@ class SelectableCard extends StatelessWidget {
                   if (title != null) ...[
                     Row(
                       children: [
-                        Text(
-                          title!,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: isSelected ? AppColors.primary : cs.onSurface,
+                        Flexible(
+                          child: Text(
+                            title!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: isSelected ? cs.primary : cs.onSurface,
+                            ),
                           ),
                         ),
                         if (isDefault) ...[
@@ -96,15 +101,15 @@ class SelectableCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
+                              color: AppColors.accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               lang.defaultLabel,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 10,
                                 color: AppColors.accentDark,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -117,10 +122,8 @@ class SelectableCard extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isSelected
-                          ? cs.onSurface.withValues(alpha: 0.8)
-                          : cs.onSurfaceVariant,
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -133,7 +136,7 @@ class SelectableCard extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : cs.outline,
+                  color: isSelected ? cs.primary : cs.outline,
                   width: isSelected ? 2 : 1.5,
                 ),
               ),
@@ -143,7 +146,7 @@ class SelectableCard extends StatelessWidget {
                         height: 12,
                         width: 12,
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: cs.primary,
                           shape: BoxShape.circle,
                         ),
                       ),

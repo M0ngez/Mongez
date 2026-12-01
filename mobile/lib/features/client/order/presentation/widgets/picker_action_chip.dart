@@ -18,8 +18,10 @@ class PickerActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final disabled = onTap == null;
     final color = tint ?? cs.primary;
+    final dimmed = cs.onSurface.withValues(alpha: 0.4);
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -41,14 +43,13 @@ class PickerActionChip extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(icon, color: disabled ? cs.onSurface.withValues(alpha: 0.4) : color, size: 22),
+              Icon(icon, color: disabled ? dimmed : color, size: 22),
               const SizedBox(height: 4),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 12,
+                style: tt.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: disabled ? cs.onSurface.withValues(alpha: 0.4) : color,
+                  color: disabled ? dimmed : color,
                 ),
               ),
             ],

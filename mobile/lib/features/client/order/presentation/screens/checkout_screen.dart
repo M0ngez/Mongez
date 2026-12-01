@@ -189,94 +189,108 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         backgroundColor: theme.scaffoldBackgroundColor,
         body: Form(
           key: _formKey,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(child: CheckoutWorkerCard(worker: widget.worker)),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                  child: CheckoutSection(
-                title: lang.orderDetails,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomFormField(
-                      controller: _descriptionController,
-                      hintText: lang.enterProblem,
-                      keyboardType: TextInputType.multiline,
-                      validator: _validateRequired,
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      lang.addPhotosOrVoice,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  child: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: CheckoutWorkerCard(worker: widget.worker)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                    SliverToBoxAdapter(
+                        child: CheckoutSection(
+                      title: lang.orderDetails,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CustomFormField(
+                            controller: _descriptionController,
+                            hintText: lang.enterProblem,
+                            keyboardType: TextInputType.multiline,
+                            validator: _validateRequired,
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            lang.addPhotosOrVoice,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          AttachmentsPicker(
+                            onChanged: (b) => _attachments = b,
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    AttachmentsPicker(
-                      onChanged: (b) => _attachments = b,
-                    ),
+                    )),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                    SliverToBoxAdapter(
+                        child: CheckoutInfoBanner(text: lang.cancelWithinHour)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                    SliverToBoxAdapter(
+                        child: CheckoutSection(
+                      title: lang.contactInfo,
+                      child: PhoneField(
+                        controller: _phoneController,
+                        useAccountPhone: _useAccountPhone,
+                        validator: _validatePhone,
+                        onToggle: (value) {
+                          setState(() {
+                            _useAccountPhone = value;
+                          });
+                        },
+                      ),
+                    )),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                    SliverToBoxAdapter(
+                        child: CheckoutSection(
+                      title: lang.deliveryAddress,
+                      child: AddressField(
+                        selectedAddress: _selectedAddress,
+                        displayText: _getAddressText(),
+                        onTap: () async {
+                          final result = await Navigator.push<AddressModel>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SavedAddressPage(
+                                initialSelectedId: _selectedAddress?.id,
+                                // Picking a delivery address for THIS order
+                                // must not move the user's default.
+                                setsDefault: false,
+                              ),
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _selectedAddress = result;
+                              _addressController.text = result.address;
+                            });
+                          }
+                        },
+                      ),
+                    )),
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    SliverToBoxAdapter(
+                        child: Text(lang.note,
+                            style: textTheme.bodySmall
+                                ?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
                   ],
                 ),
-              )),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                  child: CheckoutInfoBanner(text: lang.cancelWithinHour)),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                  child: CheckoutSection(
-                title: lang.contactInfo,
-                child: PhoneField(
-                  controller: _phoneController,
-                  useAccountPhone: _useAccountPhone,
-                  validator: _validatePhone,
-                  onToggle: (value) {
-                    setState(() {
-                      _useAccountPhone = value;
-                    });
-                  },
                 ),
-              )),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                  child: CheckoutSection(
-                title: lang.deliveryAddress,
-                child: AddressField(
-                  selectedAddress: _selectedAddress,
-                  displayText: _getAddressText(),
-                  onTap: () async {
-                    final result = await Navigator.push<AddressModel>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => SavedAddressPage(
-                          initialSelectedId: _selectedAddress?.id,
-                          // Picking a delivery address for THIS order
-                          // must not move the user's default.
-                          setsDefault: false,
-                        ),
-                      ),
-                    );
-                    if (result != null) {
-                      setState(() {
-                        _selectedAddress = result;
-                        _addressController.text = result.address;
-                      });
-                    }
-                  },
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  boxShadow: theme.brightness == Brightness.light
+                      ? AppShadows.elevated
+                      : AppShadows.cardDark,
                 ),
-              )),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              SliverToBoxAdapter(
-                  child: Text(lang.note,
-                      style: textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                  child: CheckoutSubmitButton(onPressed: _placeOrder)),
+                child: CheckoutSubmitButton(onPressed: _placeOrder),
+              ),
             ],
-          ),
           ),
         ),
       ),

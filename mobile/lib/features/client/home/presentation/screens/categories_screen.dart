@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/core/widgets/app_network_image.dart';
 import 'package:mongez/features/client/home/presentation/cubit/categories_cubit.dart';
 import 'package:mongez/features/client/home/data/models/categories.dart';
@@ -26,7 +27,7 @@ class CategoriesScreen extends StatelessWidget {
         builder: (context, state) {
           if (state is CategoriesLoading) {
             return GridView.builder(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 crossAxisSpacing: 12,
@@ -42,8 +43,11 @@ class CategoriesScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline_rounded,
-                      size: 48, color: theme.colorScheme.error),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 48,
+                    color: theme.colorScheme.primary.withValues(alpha: 0.4),
+                  ),
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -54,7 +58,7 @@ class CategoriesScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  FilledButton.tonal(
+                  OutlinedButton(
                     onPressed: () =>
                         context.read<CategoriesCubit>().fetchCategories(),
                     child: Text(lang.retry),
@@ -66,7 +70,7 @@ class CategoriesScreen extends StatelessWidget {
           if (state is CategoriesSuccess) {
             final categories = state.categories;
             return GridView.builder(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 crossAxisSpacing: 12,
@@ -99,12 +103,14 @@ class _SkeletonCategoryCell extends StatelessWidget {
       enabled: true,
       child: Material(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
-            border: Border.all(color: cs.outline.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: Theme.of(context).brightness == Brightness.light
+                ? AppShadows.card
+                : AppShadows.cardDark,
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -151,7 +157,7 @@ class _CategoryCard extends StatelessWidget {
 
     return Material(
       color: cs.surface,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -168,10 +174,10 @@ class _CategoryCard extends StatelessWidget {
         },
         child: Ink(
           decoration: BoxDecoration(
-            border: Border.all(
-              color: cs.outline.withValues(alpha: 0.5),
-            ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: theme.brightness == Brightness.light
+                ? AppShadows.card
+                : AppShadows.cardDark,
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),

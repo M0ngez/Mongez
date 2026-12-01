@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/client/order/data/models/order_model.dart';
 import 'package:mongez/features/client/order/presentation/cubit/customer_orders_cubit.dart';
 import 'package:mongez/features/client/order/presentation/screens/rate_order_screen.dart';
@@ -23,7 +24,9 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = S.of(context);
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final isLight = theme.brightness == Brightness.light;
 
     return GestureDetector(
       onTap: onTap,
@@ -31,25 +34,38 @@ class OrderCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: theme.dividerColor.withValues(alpha: 0.1),
-          ),
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: isLight ? AppShadows.card : AppShadows.cardDark,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: cs.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.home_repair_service_outlined,
+                    size: 20,
+                    color: cs.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     order.categoryName ?? 'Order #${order.id}',
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 StatusBadge(
                   status: order.status,
                   isCustomer: isCustomer,
@@ -57,22 +73,43 @@ class OrderCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(order.description, style: textTheme.bodySmall),
-            const SizedBox(height: 8),
+            if (order.description.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                order.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurface.withValues(alpha: 0.75),
+                  height: 1.45,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
             Row(
               children: [
+                Icon(Icons.person_outline,
+                    size: 15, color: cs.onSurface.withValues(alpha: 0.55)),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     isCustomer
                         ? '${lang.serviceProvider}: ${order.workerName ?? ""}'
                         : '${lang.customer}: ${order.clientName ?? ""}',
-                    style: textTheme.bodySmall,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurface.withValues(alpha: 0.65),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
+                Icon(Icons.schedule,
+                    size: 14, color: cs.onSurface.withValues(alpha: 0.45)),
+                const SizedBox(width: 4),
                 Text(
                   _formatDate(order.createdAt),
-                  style: textTheme.bodySmall,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: cs.onSurface.withValues(alpha: 0.55),
+                  ),
                 ),
               ],
             ),
@@ -99,20 +136,24 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _buildRatedBanner(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.success.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 18),
+          const Icon(Icons.check_circle, color: AppColors.success, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               S.of(context).ratingSubmitted,
-              style: TextStyle(color: Colors.green.shade700, fontSize: 13),
+              style: tt.labelMedium?.copyWith(
+                color: AppColors.success,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

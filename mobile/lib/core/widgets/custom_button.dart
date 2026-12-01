@@ -19,12 +19,12 @@ class CustomButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     this.width, // لو null => full width
-    this.height = 50,
+    this.height = 52,
     this.backgroundColor = AppColors.primary,
     this.textColor = Colors.white,
-    this.borderRadius = 16,
-    this.fontSize = 18,
-    this.fontWeight = FontWeight.bold,
+    this.borderRadius = 14,
+    this.fontSize = 16,
+    this.fontWeight = FontWeight.w700,
     this.hasBorder = false, // بشكل افتراضي مفيش بوردر
     this.borderColor = Colors.white, // اللون الافتراضي للبوردر
   });

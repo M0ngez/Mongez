@@ -4,6 +4,7 @@ import 'package:mongez/core/di/services_locator.dart';
 import 'package:mongez/core/routing/navigation_service.dart';
 import 'package:mongez/core/session/guest_session.dart';
 import 'package:mongez/core/widgets/custom_app_bar.dart';
+import 'package:mongez/core/widgets/custom_nav_bar.dart';
 import 'package:mongez/core/widgets/guest_empty_state.dart';
 import 'package:mongez/features/client/address/data/repositories/address_repository.dart';
 import 'package:mongez/features/client/address/presentation/screens/addresses_screen.dart';
@@ -49,7 +50,6 @@ class _AccountScreenState extends State<AccountScreen> {
     final lang = S.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final tt = theme.textTheme;
 
     return Scaffold(
       appBar: CustomAppBar(title: lang.account, showBackButton: false),
@@ -67,13 +67,21 @@ class _AccountScreenState extends State<AccountScreen> {
                 if ((profile?.city ?? '').isNotEmpty) profile!.city!,
                 if ((profile?.address ?? '').isNotEmpty) profile!.address,
               ].join(' · ');
-              final address = defaultAddress != null &&
+              final address =
+                  defaultAddress != null &&
                       defaultAddress.displayAddress.isNotEmpty
                   ? defaultAddress.displayAddress
                   : profileAddress;
               if (GuestSession.isGuest) {
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  // Trailing clearance so the last tile can scroll above
+                  // the floating nav bar (extendBody overlay).
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    8,
+                    20,
+                    24 + CustomNavBar.clearanceOf(context),
+                  ),
                   children: [
                     GuestEmptyState(
                       icon: Icons.person_outline_rounded,
@@ -83,6 +91,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         mainTabIndex: 3,
                       ),
                     ),
+                    _SectionLabel(lang.settings),
                     AccountTile(
                       icon: Icons.settings_outlined,
                       title: lang.settings,
@@ -98,28 +107,40 @@ class _AccountScreenState extends State<AccountScreen> {
                 );
               }
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                // Trailing clearance so the last tile (Log Out) can
+                // scroll clear above the floating nav bar — without it
+                // the final tile sits hidden behind the bar at full
+                // scroll (extendBody overlay).
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  8,
+                  20,
+                  24 + CustomNavBar.clearanceOf(context),
+                ),
                 children: [
                   GestureDetector(
                     onTap: profile == null
                         ? null
                         : () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    EditProfileScreen(profile: profile),
-                              ),
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  EditProfileScreen(profile: profile),
                             ),
+                          ),
                     child: AccountProfileCard(
                       username:
                           profile?.displayName ?? profile?.username ?? '...',
                       phone: profile?.phone ?? '',
                       address: address,
                       imageUrl: profile?.profileImage,
+                      email: profile?.email ?? '',
+                      verified: profile?.verificationStatus == 'verified',
                     ),
                   ),
                   const SizedBox(height: 20),
                   if (!widget.isCustomer) ...[
+                    _SectionLabel(lang.ratings),
                     AccountStatTile(
                       rating: profile?.averageRating ?? 0,
                       jobs: profile?.completedJobs ?? 0,
@@ -127,15 +148,14 @@ class _AccountScreenState extends State<AccountScreen> {
                       onTap: profile == null
                           ? null
                           : () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WorkerReviewsScreen(
-                                    workerId: profile.id,
-                                  ),
-                                ),
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    WorkerReviewsScreen(workerId: profile.id),
                               ),
+                            ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     AccountTile(
                       icon: Icons.edit_note_rounded,
                       title: lang.editService,
@@ -143,17 +163,20 @@ class _AccountScreenState extends State<AccountScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const AddServiceScreen(isEditMode: true),
+                          builder: (_) =>
+                              const AddServiceScreen(isEditMode: true),
                         ),
                       ),
                     ),
                   ],
+                  const SizedBox(height: 8),
                   AccountTile(
                     icon: Icons.location_on_outlined,
                     title: lang.addresses,
                     subtitle: lang.addressesDesc,
                     onTap: _openAddresses,
                   ),
+                  _SectionLabel(lang.settings),
                   AccountTile(
                     icon: Icons.settings_outlined,
                     title: lang.settings,
@@ -163,22 +186,10 @@ class _AccountScreenState extends State<AccountScreen> {
                       MaterialPageRoute(builder: (_) => const SettingsScreen()),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  OutlinedButton.icon(
-                    onPressed: () => _confirmLogout(context, lang, cs, tt),
-                    icon: Icon(Icons.logout_rounded, color: cs.error),
-                    label: Text(
-                      lang.logout,
-                      style: tt.titleMedium?.copyWith(
-                        color: cs.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                          color: cs.error.withValues(alpha: 0.4), width: 1.2),
-                      backgroundColor: cs.error.withValues(alpha: 0.06),
-                    ),
+                  const SizedBox(height: 20),
+                  _LogoutTile(
+                    label: lang.logout,
+                    onTap: () => _confirmLogout(context, lang, cs),
                   ),
                 ],
               );
@@ -189,8 +200,7 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  void _confirmLogout(
-      BuildContext context, S lang, ColorScheme cs, TextTheme tt) {
+  void _confirmLogout(BuildContext context, S lang, ColorScheme cs) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -208,10 +218,81 @@ class _AccountScreenState extends State<AccountScreen> {
             },
             child: Text(
               lang.logout,
-              style: tt.labelLarge?.copyWith(color: cs.error),
+              style: TextStyle(color: cs.error, fontWeight: FontWeight.w700),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small tertiary group header above each block of tiles —
+/// the premium "sectioned settings" language.
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 10),
+      child: Text(
+        text,
+        style: tt.labelMedium?.copyWith(
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.2,
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-width danger row that opens the logout confirmation dialog.
+class _LogoutTile extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _LogoutTile({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return Material(
+      color: cs.surface,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: cs.error.withValues(alpha: 0.35),
+              width: 1.2,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.logout_rounded, color: cs.error, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: tt.titleMedium?.copyWith(
+                  color: cs.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

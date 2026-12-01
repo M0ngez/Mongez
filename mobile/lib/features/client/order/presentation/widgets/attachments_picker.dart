@@ -303,7 +303,6 @@ class _AttachmentsPickerState extends State<AttachmentsPicker> {
               onTap: _photos.length < maxPhotos ? _pickFromCamera : null,
             ),
             const SizedBox(width: 8),
-            const SizedBox(width: 8),
             PickerActionChip(
               icon: Icons.photo_library_outlined,
               label: lang.galleryOption,
@@ -352,7 +351,7 @@ class _AttachmentsPickerState extends State<AttachmentsPicker> {
                             ],
                           ),
                           padding: const EdgeInsets.all(4),
-                          child: const Icon(Icons.close, size: 14, color: Colors.white),
+                          child: Icon(Icons.close, size: 14, color: cs.onPrimary),
                         ),
                       ),
                     ),
@@ -383,7 +382,7 @@ class _AttachmentsPickerState extends State<AttachmentsPicker> {
                     ),
                     child: Icon(
                       _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                      color: Colors.white, size: 20,
+                      color: cs.onPrimary, size: 20,
                     ),
                   ),
                 ),

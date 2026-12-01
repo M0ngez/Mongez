@@ -60,8 +60,8 @@ class _CustomFormFieldState extends State<CustomFormField> {
             ? cs.error
             : _isFocused
                 ? cs.primary
-                : cs.outline;
-        final borderWidth = (_isFocused || hasError) ? 1.6 : 1.0;
+                : Colors.transparent;
+        final borderWidth = (_isFocused || hasError) ? 1.4 : 0.0;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,13 +70,13 @@ class _CustomFormFieldState extends State<CustomFormField> {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
               decoration: BoxDecoration(
-                color: cs.surface,
+                color: cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: borderColor, width: borderWidth),
                 boxShadow: _isFocused
                     ? [
                         BoxShadow(
-                          color: cs.primary.withValues(alpha: 0.08),
+                          color: cs.primary.withValues(alpha: 0.10),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),

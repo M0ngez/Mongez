@@ -63,6 +63,7 @@ class _FavoriteButtonState extends State<FavoriteButton>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     return BlocBuilder<FavoritesCubit, FavoritesState>(
@@ -86,13 +87,11 @@ class _FavoriteButtonState extends State<FavoriteButton>
               height: widget.size,
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.black.withValues(alpha: 0.45)
-                    : Colors.white.withValues(alpha: 0.85),
+                    ? cs.surface.withValues(alpha: 0.8)
+                    : cs.surface.withValues(alpha: 0.92),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.6),
+                  color: isDark ? cs.outline : cs.surface,
                   width: 1,
                 ),
               ),
@@ -102,15 +101,13 @@ class _FavoriteButtonState extends State<FavoriteButton>
                       height: widget.iconSize * 0.6,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: isDark ? Colors.white70 : theme.colorScheme.primary,
+                        color: cs.primary,
                       ),
                     )
                   : Icon(
                       isFav ? Icons.favorite : Icons.favorite_border,
                       size: widget.iconSize,
-                      color: isFav
-                          ? Colors.red
-                          : (isDark ? Colors.white : Colors.black87),
+                      color: isFav ? cs.error : cs.onSurface,
                     ),
             ),
           ),

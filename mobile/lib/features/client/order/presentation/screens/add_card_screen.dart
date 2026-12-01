@@ -20,35 +20,28 @@ class AddCardScreen extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Divider(
-                    thickness: 1,
-                    color: textTheme.bodySmall?.color?.withValues(alpha: 0.3),
-                  ),
-
                   Text(
                     lang.addDebitOrCreditCard,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 24),
 
                   Text(
                     lang.cardNumber,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   const CustomFormField(),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 24),
 
                   Row(
                     children: [
@@ -58,12 +51,11 @@ class AddCardScreen extends StatelessWidget {
                           children: [
                             Text(
                               lang.expiryDate,
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 10),
                             const CustomFormField(),
                           ],
                         ),
@@ -75,12 +67,11 @@ class AddCardScreen extends StatelessWidget {
                           children: [
                             Text(
                               lang.cvv,
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 10),
                             const CustomFormField(),
                           ],
                         ),
@@ -88,7 +79,7 @@ class AddCardScreen extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 32),
 
                   CustomButton(
                     text: lang.apply,

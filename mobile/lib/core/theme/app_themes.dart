@@ -1,81 +1,64 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mongez/core/theme/app_colors.dart';
 
-/// Material 3 theme for Mongez.
+/// Material 3 theme for Mongez — premium redesign edition.
 ///
-/// Light + dark share the same shape language and align with the web
-/// surfaces (landing page + admin dashboard):
-///   • Typography : **Inter** (the dashboard's font family,
-///                  `font-family: 'Inter', …` in the custom Django admin
-///                  theme and the React dashboard).
-///   • Radius     : 14 px — slightly softer than the dashboard's 12 px
-///                  to suit thumb-sized touch targets, but visibly the
-///                  same shape language.
-///   • Colors     : pulled from [AppColors], which mirrors
-///                  `--mongez-blue / --mongez-accent / --mongez-dark /
-///                  --mongez-light / --mongez-danger` in
-///                  `front/src/pages/Landing.css`.
+/// Light + dark share the same shape language:
+///   • Typography : **Cairo** (bundled variable font, Arabic-first),
+///                  with Inter as Latin/numeral fallback.
+///   • Radius     : 16 px cards / inputs, 14 px buttons, pill chips.
+///   • Colors     : pulled from [AppColors] — Mongez blue + deep navy.
 class AppThemes {
   AppThemes._();
 
   // ── Shape / radii ─────────────────────────────────────────────────────
-  static const double _r = 14.0;
+  static const double _r = 16.0;
+  static const double _rButton = 14.0;
   static const double _rPill = 999.0;
-  static final BorderRadius _radius = BorderRadius.circular(_r);
-  static final RoundedRectangleBorder _shape =
-      RoundedRectangleBorder(borderRadius: _radius);
 
   // ── Typography ────────────────────────────────────────────────────────
-  static TextTheme _textTheme(Color body, Color title) =>
-      GoogleFonts.interTextTheme().copyWith(
-        displayLarge: GoogleFonts.inter(
-          fontSize: 34, fontWeight: FontWeight.w800, color: title, height: 1.15,
-          letterSpacing: -0.5,
-        ),
-        displayMedium: GoogleFonts.inter(
-          fontSize: 28, fontWeight: FontWeight.w800, color: title, height: 1.2,
-          letterSpacing: -0.4,
-        ),
-        displaySmall: GoogleFonts.inter(
-          fontSize: 23, fontWeight: FontWeight.w700, color: title, height: 1.25,
-          letterSpacing: -0.3,
-        ),
-        headlineMedium: GoogleFonts.inter(
-          fontSize: 20, fontWeight: FontWeight.w700, color: title,
-          letterSpacing: -0.2,
-        ),
-        headlineSmall: GoogleFonts.inter(
-          fontSize: 18, fontWeight: FontWeight.w700, color: title,
-          letterSpacing: -0.1,
-        ),
-        titleLarge: GoogleFonts.inter(
-          fontSize: 17, fontWeight: FontWeight.w700, color: title,
-        ),
-        titleMedium: GoogleFonts.inter(
-          fontSize: 15, fontWeight: FontWeight.w600, color: title,
-        ),
-        titleSmall: GoogleFonts.inter(
-          fontSize: 13, fontWeight: FontWeight.w600, color: title,
-        ),
-        bodyLarge: GoogleFonts.inter(
-          fontSize: 15, fontWeight: FontWeight.w400, color: body, height: 1.5,
-        ),
-        bodyMedium: GoogleFonts.inter(
-          fontSize: 14, fontWeight: FontWeight.w400, color: body, height: 1.5,
-        ),
-        bodySmall: GoogleFonts.inter(
-          fontSize: 12, fontWeight: FontWeight.w400, color: body,
-        ),
-        labelLarge: GoogleFonts.inter(
-          fontSize: 14, fontWeight: FontWeight.w700, color: title,
-        ),
-      );
+  // Cairo ships as a variable font (wght axis 200–1000). Declaring both
+  // fontWeight and the FontVariation makes the engine pick the right
+  // instance instead of synthesizing fake bold.
+  static TextStyle _c(
+    double size,
+    FontWeight weight,
+    Color color, {
+    double? height,
+    double? letterSpacing,
+  }) {
+    return TextStyle(
+      fontFamily: 'Cairo',
+      fontFamilyFallback: const ['Inter'],
+      fontVariations: [FontVariation('wght', weight.value.toDouble())],
+      fontWeight: weight,
+      fontSize: size,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  static TextTheme _textTheme(Color body, Color title) => TextTheme(
+    displayLarge: _c(34, FontWeight.w800, title, height: 1.15),
+    displayMedium: _c(28, FontWeight.w800, title, height: 1.2),
+    displaySmall: _c(23, FontWeight.w700, title, height: 1.25),
+    headlineMedium: _c(20, FontWeight.w700, title),
+    headlineSmall: _c(18, FontWeight.w700, title),
+    titleLarge: _c(17, FontWeight.w700, title),
+    titleMedium: _c(15, FontWeight.w600, title),
+    titleSmall: _c(13, FontWeight.w600, title),
+    bodyLarge: _c(15, FontWeight.w400, body, height: 1.5),
+    bodyMedium: _c(14, FontWeight.w400, body, height: 1.5),
+    bodySmall: _c(12, FontWeight.w400, body),
+    labelLarge: _c(14, FontWeight.w700, title),
+    labelMedium: _c(12, FontWeight.w600, body),
+    labelSmall: _c(11, FontWeight.w500, body),
+  );
 
   // ── Light ─────────────────────────────────────────────────────────────
-  // Baby blue primary, green secondary (success/go signal), pale-blue
-  // tertiary for soft chip/banner accents.
   static ThemeData lightTheme = _build(
     brightness: Brightness.light,
     scheme: const ColorScheme.light(
@@ -100,8 +83,8 @@ class AppThemes {
     scaffoldBg: AppColors.background,
     titleColor: AppColors.textPrimary,
     bodyColor: AppColors.textSecondary,
-    fieldFill: AppColors.surface,
-    fieldBorder: AppColors.outline,
+    fieldFill: AppColors.surfaceVariant,
+    fieldBorder: Colors.transparent,
     cardColor: AppColors.surface,
     dividerColor: AppColors.outline,
     iconColor: AppColors.textSecondary,
@@ -114,7 +97,7 @@ class AppThemes {
     scheme: const ColorScheme.dark(
       primary: AppColors.primarySoft,
       onPrimary: Color(0xFF002033),
-      primaryContainer: Color(0xFF134F75),
+      primaryContainer: Color(0xFF1A4A6B),
       onPrimaryContainer: AppColors.primaryContainer,
       secondary: AppColors.accent,
       onSecondary: AppColors.onPrimary,
@@ -134,7 +117,7 @@ class AppThemes {
     titleColor: AppColors.textPrimaryDark,
     bodyColor: AppColors.textSecondaryDark,
     fieldFill: AppColors.surfaceVariantDark,
-    fieldBorder: AppColors.outlineDark,
+    fieldBorder: Colors.transparent,
     cardColor: AppColors.surfaceDark,
     dividerColor: AppColors.outlineDark,
     iconColor: AppColors.textSecondaryDark,
@@ -154,6 +137,8 @@ class AppThemes {
     required Color iconColor,
     required SystemUiOverlayStyle statusBarStyle,
   }) {
+    final isLight = brightness == Brightness.light;
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -168,7 +153,9 @@ class AppThemes {
       iconTheme: IconThemeData(color: iconColor, size: 22),
       dividerColor: dividerColor,
       dividerTheme: DividerThemeData(
-        color: dividerColor, thickness: 1, space: 24,
+        color: dividerColor,
+        thickness: 1,
+        space: 24,
       ),
 
       appBarTheme: AppBarTheme(
@@ -178,13 +165,10 @@ class AppThemes {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.inter(
-          color: titleColor, fontSize: 18, fontWeight: FontWeight.w600,
-        ),
+        titleTextStyle: _c(18, FontWeight.w700, titleColor),
         systemOverlayStyle: statusBarStyle.copyWith(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: brightness == Brightness.light
-              ? Brightness.dark : Brightness.light,
+          statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
         ),
       ),
 
@@ -193,46 +177,47 @@ class AppThemes {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: _shape.copyWith(
-          side: BorderSide(color: dividerColor, width: 1),
-        ),
+        shadowColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: fieldFill,
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle: GoogleFonts.inter(
-          color: scheme.onSurface.withValues(alpha: 0.45),
-          fontWeight: FontWeight.w400,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
         ),
-        labelStyle: GoogleFonts.inter(
-          color: scheme.onSurface.withValues(alpha: 0.7),
-          fontWeight: FontWeight.w500,
+        hintStyle: _c(
+          14,
+          FontWeight.w400,
+          scheme.onSurface.withValues(alpha: 0.45),
+        ),
+        labelStyle: _c(
+          14,
+          FontWeight.w500,
+          scheme.onSurface.withValues(alpha: 0.7),
         ),
         prefixIconColor: iconColor,
         suffixIconColor: iconColor,
         enabledBorder: OutlineInputBorder(
-          borderRadius: _radius,
+          borderRadius: BorderRadius.circular(_r),
           borderSide: BorderSide(color: fieldBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: _radius,
-          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+          borderRadius: BorderRadius.circular(_r),
+          borderSide: BorderSide(color: scheme.primary, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: _radius,
+          borderRadius: BorderRadius.circular(_r),
           borderSide: BorderSide(color: scheme.error, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: _radius,
-          borderSide: BorderSide(color: scheme.error, width: 1.6),
+          borderRadius: BorderRadius.circular(_r),
+          borderSide: BorderSide(color: scheme.error, width: 1.4),
         ),
-        errorStyle: GoogleFonts.inter(
-          color: scheme.error, fontSize: 12, fontWeight: FontWeight.w500,
-        ),
+        errorStyle: _c(12, FontWeight.w500, scheme.error),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -242,22 +227,23 @@ class AppThemes {
           disabledBackgroundColor: scheme.primary.withValues(alpha: 0.35),
           disabledForegroundColor: scheme.onPrimary.withValues(alpha: 0.7),
           elevation: 0,
-          shadowColor: scheme.primary.withValues(alpha: 0.25),
-          minimumSize: const Size(0, 48),
-          shape: _shape,
-          textStyle: GoogleFonts.inter(
-            fontSize: 15, fontWeight: FontWeight.w600,
+          shadowColor: scheme.primary.withValues(alpha: 0.3),
+          minimumSize: const Size(0, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_rButton),
           ),
+          textStyle: _c(15, FontWeight.w700, scheme.onPrimary),
         ),
       ),
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          shape: _shape,
-          textStyle: GoogleFonts.inter(
-            fontSize: 15, fontWeight: FontWeight.w600,
+          minimumSize: const Size(0, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_rButton),
           ),
+          textStyle: _c(15, FontWeight.w700, scheme.onPrimary),
         ),
       ),
 
@@ -265,20 +251,18 @@ class AppThemes {
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
           side: BorderSide(color: scheme.primary, width: 1.4),
-          minimumSize: const Size(0, 48),
-          shape: _shape,
-          textStyle: GoogleFonts.inter(
-            fontSize: 15, fontWeight: FontWeight.w600,
+          minimumSize: const Size(0, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_rButton),
           ),
+          textStyle: _c(15, FontWeight.w700, scheme.primary),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          textStyle: GoogleFonts.inter(
-            fontSize: 14, fontWeight: FontWeight.w600,
-          ),
+          textStyle: _c(14, FontWeight.w600, scheme.primary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_rPill),
           ),
@@ -289,13 +273,9 @@ class AppThemes {
         backgroundColor: scheme.surfaceContainerHighest,
         selectedColor: scheme.primary,
         disabledColor: scheme.surfaceContainerHighest,
-        side: BorderSide(color: dividerColor),
-        labelStyle: GoogleFonts.inter(
-          color: titleColor, fontSize: 12, fontWeight: FontWeight.w500,
-        ),
-        secondaryLabelStyle: GoogleFonts.inter(
-          color: scheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w600,
-        ),
+        side: BorderSide(color: isLight ? Colors.transparent : dividerColor),
+        labelStyle: _c(12, FontWeight.w600, titleColor),
+        secondaryLabelStyle: _c(12, FontWeight.w700, scheme.onPrimary),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_rPill),
@@ -309,26 +289,24 @@ class AppThemes {
         showUnselectedLabels: true,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: GoogleFonts.inter(
-          fontSize: 12, fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: GoogleFonts.inter(
-          fontSize: 12, fontWeight: FontWeight.w500,
-        ),
+        selectedLabelStyle: _c(12, FontWeight.w700, scheme.primary),
+        unselectedLabelStyle: _c(12, FontWeight.w500, iconColor),
       ),
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardColor,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: isLight
+            ? scheme.primary.withValues(alpha: 0.12)
+            : scheme.primary.withValues(alpha: 0.2),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 72,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return GoogleFonts.inter(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? scheme.primary : iconColor,
+          return _c(
+            12,
+            selected ? FontWeight.w700 : FontWeight.w500,
+            selected ? scheme.primary : iconColor,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -343,47 +321,51 @@ class AppThemes {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
 
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.onPrimary : scheme.outline),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.primary : scheme.surfaceContainerHighest),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.outline,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.surfaceContainerHighest,
+        ),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
 
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.surface,
-        contentTextStyle: GoogleFonts.inter(
-          color: titleColor, fontSize: 14, fontWeight: FontWeight.w500,
+        backgroundColor: isLight ? AppColors.textPrimary : cardColor,
+        contentTextStyle: _c(
+          14,
+          FontWeight.w500,
+          isLight ? AppColors.textPrimaryDark : titleColor,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        elevation: 6,
       ),
 
       dialogTheme: DialogThemeData(
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
-        elevation: 8,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        titleTextStyle: GoogleFonts.inter(
-          color: titleColor, fontSize: 18, fontWeight: FontWeight.w600,
-        ),
-        contentTextStyle: GoogleFonts.inter(
-          color: bodyColor, fontSize: 14, fontWeight: FontWeight.w400,
-        ),
+        elevation: 12,
+        shadowColor: Colors.black.withValues(alpha: 0.25),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        titleTextStyle: _c(18, FontWeight.w700, titleColor),
+        contentTextStyle: _c(14, FontWeight.w400, bodyColor),
       ),
 
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        shadowColor: Colors.black.withValues(alpha: 0.2),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -393,6 +375,35 @@ class AppThemes {
         color: scheme.primary,
         linearTrackColor: scheme.surfaceContainerHighest,
         circularTrackColor: scheme.surfaceContainerHighest,
+      ),
+
+      // Smooth, premium route transitions without touching the app's
+      // imperative MaterialPageRoute navigation: Material zoom on
+      // Android/platforms, Cupertino slide on iOS.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+          TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+          TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
+        },
+      ),
+
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.onPrimary,
+        unselectedLabelColor: bodyColor,
+        indicator: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(_rPill),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelStyle: _c(13, FontWeight.w700, scheme.onPrimary),
+        unselectedLabelStyle: _c(13, FontWeight.w600, bodyColor),
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+        splashBorderRadius: BorderRadius.circular(_rPill),
       ),
     );
   }

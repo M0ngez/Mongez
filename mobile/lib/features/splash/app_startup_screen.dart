@@ -18,6 +18,7 @@ import 'package:mongez/features/shared/profile/data/models/profile_model.dart';
 import 'package:mongez/features/shared/profile/domain/profile_repository.dart';
 import 'package:mongez/features/worker/profile_setup/presentation/screens/complete_profile_screen.dart';
 import 'package:mongez/features/worker/profile_setup/presentation/screens/pending_verification_screen.dart';
+import 'package:mongez/core/widgets/logo.dart';
 import 'package:mongez/main.dart' show fcmService;
 
 class AppStartupScreen extends StatefulWidget {
@@ -27,11 +28,25 @@ class AppStartupScreen extends StatefulWidget {
   State<AppStartupScreen> createState() => _AppStartupScreenState();
 }
 
-class _AppStartupScreenState extends State<AppStartupScreen> {
+class _AppStartupScreenState extends State<AppStartupScreen>
+    with SingleTickerProviderStateMixin {
+  /// Intro fade/scale for the brand mark — presentation only, the auth
+  /// check below runs independently of this animation.
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..forward();
+
   @override
   void initState() {
     super.initState();
     _checkAuth();
+  }
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    super.dispose();
   }
 
   Future<void> _checkAuth() async {
@@ -174,8 +189,40 @@ class _AppStartupScreenState extends State<AppStartupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              cs.primary.withValues(alpha: 0.16),
+              theme.scaffoldBackgroundColor,
+            ],
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FadeTransition(
+                opacity: _intro,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                    CurvedAnimation(parent: _intro, curve: Curves.easeOut),
+                  ),
+                  child: const Logo(),
+                ),
+              ),
+              const SizedBox(height: 40),
+              const CircularProgressIndicator(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -79,8 +79,8 @@ class _OnboardScreenState extends State<OnboardScreen> {
                           child: Text(
                             lang.skip,
                             style: textTheme.titleMedium?.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
                               color: colorScheme.primary,
                             ),
                           ),
@@ -110,17 +110,18 @@ class _OnboardScreenState extends State<OnboardScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      minimumSize: const Size(100, 50),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      minimumSize: const Size(110, 52),
                     ),
                     child: Text(
                       index == 2 ? lang.login : lang.next,
                       style: textTheme.titleMedium?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: colorScheme.onPrimary,
                       ),
                     ),

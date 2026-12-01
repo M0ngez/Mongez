@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mongez/core/theme/app_colors.dart';
 
 /// Mongez brand mark. Renders the user-supplied logo image with a
 /// bilingual wordmark beside it. `compact` shrinks the layout for use
@@ -10,21 +9,40 @@ class Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final markSize = compact ? 36.0 : 88.0;
     final titleSize = compact ? 22.0 : 42.0;
     final subtitleSize = compact ? 12.0 : 18.0;
     final gap = compact ? 8.0 : 14.0;
+    final ring = compact ? 0.0 : 4.0;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(markSize * 0.22),
-          child: Image.asset(
-            'assets/images/logo.jpg',
-            width: markSize,
-            height: markSize,
-            fit: BoxFit.cover,
+        Container(
+          padding: EdgeInsets.all(ring),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(markSize * 0.24 + ring),
+            border: Border.all(color: cs.outline, width: 1),
+            boxShadow: compact
+                ? null
+                : [
+                    BoxShadow(
+                      color: cs.primary.withValues(alpha: 0.16),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(markSize * 0.22),
+            child: Image.asset(
+              'assets/images/logo.jpg',
+              width: markSize,
+              height: markSize,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         SizedBox(width: gap),
@@ -37,7 +55,7 @@ class Logo extends StatelessWidget {
               style: TextStyle(
                 fontSize: titleSize,
                 fontWeight: FontWeight.w800,
-                color: AppColors.primaryDark,
+                color: cs.onSurface,
                 letterSpacing: -0.5,
                 height: 1,
               ),
@@ -48,7 +66,7 @@ class Logo extends StatelessWidget {
               style: TextStyle(
                 fontSize: subtitleSize,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: cs.primary,
                 height: 1,
               ),
             ),

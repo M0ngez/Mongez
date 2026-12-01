@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:mongez/core/theme/app_colors.dart';
 
 class CustomSupTitle extends StatelessWidget {
   final String supTitle;
@@ -8,6 +7,9 @@ class CustomSupTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tt = theme.textTheme;
+
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -16,13 +18,13 @@ class CustomSupTitle extends StatelessWidget {
           children: [
             Text(
               supTitle,
-              style: TextStyle(
+              style: tt.titleLarge?.copyWith(
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.gray9,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            Divider(),
+            const SizedBox(height: 8),
+            Divider(color: theme.dividerColor, thickness: 1),
           ],
         ),
       ),

@@ -21,11 +21,7 @@ class MainScreen extends StatefulWidget {
   /// to the tab they started from instead of always the home tab.
   final int initialIndex;
 
-  const MainScreen({
-    super.key,
-    required this.auth,
-    this.initialIndex = 0,
-  });
+  const MainScreen({super.key, required this.auth, this.initialIndex = 0});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -47,9 +43,9 @@ class _MainScreenState extends State<MainScreen> {
       // Bind the nav badges to this account's role and subscribe the cubit
       // to the sources it derives its numbers from. Reset happens in
       // NavigationService._resetAllCubits on logout/user switch.
-      context
-          .read<UnreadCountsCubit>()
-          .start(role: widget.auth.user!.role ?? 'client');
+      context.read<UnreadCountsCubit>().start(
+        role: widget.auth.user!.role ?? 'client',
+      );
     });
   }
 
@@ -80,6 +76,14 @@ class _MainScreenState extends State<MainScreen> {
     final isCustomer = widget.auth.user!.role == 'client';
 
     return Scaffold(
+      // True floating overlay: the body extends to the bottom of the
+      // screen and the nav bar is painted ABOVE it (Scaffold lays the
+      // bottomNavigationBar slot on top of the body when extendBody is
+      // set), so content scrolls behind the floating pill instead of
+      // stopping above a reserved strip. The body's MediaQuery.padding
+      // is then raised to the bar's height — CustomNavBar.clearanceOf
+      // lets each tab's scroll content reach past the bar at its end.
+      extendBody: true,
       body: isCustomer
           ? _screensCustomer[_currentIndex]
           : _screensTechnician[_currentIndex],
@@ -90,7 +94,9 @@ class _MainScreenState extends State<MainScreen> {
             onTap: (index) => setState(() => _currentIndex = index),
             elements: [
               NavItem(
-                  label: lang.home, iconPath: 'assets/images/home icon.png'),
+                label: lang.home,
+                iconPath: 'assets/images/home icon.png',
+              ),
               NavItem(
                 label: isCustomer ? lang.favorites : lang.jobHistory,
                 iconPath: isCustomer
@@ -108,8 +114,9 @@ class _MainScreenState extends State<MainScreen> {
                 badgeSemanticsLabel: lang.unreadRequestsCount(unread.requests),
               ),
               NavItem(
-                  label: lang.account,
-                  iconPath: 'assets/images/user icon.png'),
+                label: lang.account,
+                iconPath: 'assets/images/user icon.png',
+              ),
             ],
           );
         },
@@ -117,4 +124,3 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
-

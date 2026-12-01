@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 
 class InfoCard extends StatelessWidget {
   final List<Widget> children;
@@ -8,11 +9,13 @@ class InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.4)),
+        boxShadow: Theme.of(context).brightness == Brightness.light
+            ? AppShadows.card
+            : AppShadows.cardDark,
       ),
       child: Column(children: children),
     );

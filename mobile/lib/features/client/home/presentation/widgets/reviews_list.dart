@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/client/home/data/models/rating_model.dart';
 import 'package:mongez/generated/l10n.dart';
 import 'package:mongez/core/widgets/skeletons/skeleton_review_tile.dart';
@@ -71,13 +72,13 @@ class ReviewsList extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: theme.cardColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: theme.dividerColor.withValues(alpha: 0.35),
-              ),
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: theme.brightness == Brightness.light
+                  ? AppShadows.card
+                  : AppShadows.cardDark,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +113,9 @@ class ReviewsList extends StatelessWidget {
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
                           size: 16,
-                          color: Colors.amber.shade700,
+                          color: i < rating.stars
+                              ? AppColors.highlight
+                              : cs.onSurface.withValues(alpha: 0.25),
                         );
                       }),
                     ),

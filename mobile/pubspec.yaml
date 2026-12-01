@@ -114,6 +114,12 @@ flutter:
   # runtime (that network fetch used to stall the app on slow links).
   # See also `GoogleFonts.config.allowRuntimeFetching = false` in main.dart.
   fonts:
+    # Cairo — Arabic-first variable font (wght axis) for the redesign.
+    # Declared once; the theme sets FontVariation('wght', …) per style.
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Variable.ttf
+    # Inter — Latin/numeral fallback (also used by the web dashboard).
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Regular.otf

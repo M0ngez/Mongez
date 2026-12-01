@@ -14,13 +14,19 @@ class ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
           Expanded(
-            child: Text(label,
-                style: Theme.of(context).textTheme.bodyMedium),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+            ),
           ),
           Switch.adaptive(
             value: value,
@@ -40,25 +46,24 @@ class ReadOnlyField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18,
-              color: theme.textTheme.bodySmall?.color),
+          Icon(icon, size: 18, color: cs.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text.isEmpty ? S.of(context).notSet : text,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: text.isEmpty
-                    ? theme.textTheme.bodySmall?.color
-                    : null,
+                fontWeight: FontWeight.w600,
+                color: text.isEmpty ? cs.onSurface.withValues(alpha: 0.45) : null,
               ),
             ),
           ),

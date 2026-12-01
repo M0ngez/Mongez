@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/worker/home/presentation/cubit/worker_stats_cubit.dart';
 import 'package:mongez/generated/l10n.dart';
 
@@ -13,27 +14,28 @@ class ServiceSummary extends StatelessWidget {
         if (state is! WorkerStatsSuccess) return const SizedBox.shrink();
         final s = state.stats;
         final theme = Theme.of(ctx);
+        final cs = theme.colorScheme;
         final lang = S.of(ctx);
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: theme.colorScheme.outline.withValues(alpha: 0.2),
-            ),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: theme.brightness == Brightness.light
+                ? AppShadows.card
+                : AppShadows.cardDark,
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: cs.primaryContainer,
+                  shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.handyman_rounded,
-                    color: theme.colorScheme.primary, size: 22),
+                    color: cs.primary, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -43,7 +45,7 @@ class ServiceSummary extends StatelessWidget {
                     Text(
                       lang.myService,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -51,6 +53,7 @@ class ServiceSummary extends StatelessWidget {
                       s.profession.isNotEmpty ? s.profession : '—',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
                       ),
                     ),
                     if (s.professionAr.isNotEmpty)
@@ -58,7 +61,8 @@ class ServiceSummary extends StatelessWidget {
                         s.professionAr,
                         textDirection: TextDirection.rtl,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: cs.primary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                   ],

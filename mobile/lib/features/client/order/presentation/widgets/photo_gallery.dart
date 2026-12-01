@@ -22,7 +22,7 @@ class PhotoGallery extends StatelessWidget {
                 ? null
                 : () => _openFullScreen(context, p.fileUrl!),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               child: Container(
                 width: 110,
                 height: 110,

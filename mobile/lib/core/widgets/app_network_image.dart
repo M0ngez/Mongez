@@ -43,9 +43,11 @@ class AppNetworkImage extends StatelessWidget {
       errorWidget: errorWidget ??
           (_, _, _) => ColoredBox(
                 color: cs.surfaceContainerHighest,
-                child: Icon(
-                  Icons.broken_image_outlined,
-                  color: cs.onSurfaceVariant,
+                child: Center(
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               ),
     );

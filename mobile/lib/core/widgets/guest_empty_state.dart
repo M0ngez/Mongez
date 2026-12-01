@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mongez/generated/l10n.dart';
 
 /// Empty state shown on personal screens (profile, favorites,
-/// notifications, orders, addresses) while browsing as a guest: grey
-/// icon + message + a prominent Login button that runs [onLogin]
+/// notifications, orders, addresses) while browsing as a guest: soft
+/// tinted icon + message + a prominent Login button that runs [onLogin]
 /// (usually NavigationService.requireLogin with a redirect-back).
 class GuestEmptyState extends StatelessWidget {
   final IconData icon;
@@ -30,12 +30,24 @@ class GuestEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: Colors.grey.shade300),
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 48,
+                color: cs.primary.withValues(alpha: 0.75),
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: tt.bodyMedium?.copyWith(color: Colors.grey.shade500),
+              style: tt.bodyMedium,
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
@@ -45,10 +57,11 @@ class GuestEmptyState extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: cs.primary,
                 foregroundColor: cs.onPrimary,
+                minimumSize: const Size(double.infinity, 52),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),

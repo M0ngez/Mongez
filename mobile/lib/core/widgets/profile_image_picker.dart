@@ -49,19 +49,18 @@ class _ProfileImagePickerState extends State<ProfileImagePicker> {
 
   void _toast(BuildContext context, String msg) {
     if (!context.mounted) return;
+    final cs = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.red),
+      SnackBar(content: Text(msg), backgroundColor: cs.error),
     );
   }
 
   void _showPickerOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheetContext) {
         final lang = S.of(context);
+        final tt = Theme.of(context).textTheme;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -70,10 +69,7 @@ class _ProfileImagePickerState extends State<ProfileImagePicker> {
               children: [
                 Text(
                   lang.profilePhoto,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: tt.titleLarge,
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -199,7 +195,9 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final tt = theme.textTheme;
 
     return GestureDetector(
       onTap: onTap,
@@ -214,7 +212,7 @@ class _OptionButton extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             label,
-            style: TextStyle(
+            style: tt.labelMedium?.copyWith(
               fontSize: 13,
               color: colorScheme.onSurface,
             ),

@@ -4,8 +4,10 @@ import 'package:mongez/features/worker/requests/presentation/cubit/technician_or
 import 'package:mongez/features/client/order/presentation/screens/order_details_screen.dart';
 import 'package:mongez/features/client/order/presentation/widgets/order_card.dart';
 import 'package:mongez/features/shared/profile/presentation/cubit/profile_cubit.dart';
+import 'package:mongez/features/worker/home/presentation/widgets/incoming_requests.dart';
 import 'package:mongez/generated/l10n.dart';
 import 'package:mongez/core/widgets/custom_app_bar.dart';
+import 'package:mongez/core/widgets/custom_nav_bar.dart';
 import 'package:mongez/core/widgets/skeletons/skeleton_order_card.dart';
 
 class RequestsScreen extends StatefulWidget {
@@ -54,13 +56,17 @@ class _RequestsScreenState extends State<RequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = S.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tt = theme.textTheme;
     return Scaffold(
       appBar: CustomAppBar(title: lang.requests, showBackButton: false),
       body: BlocBuilder<TechnicianOrdersCubit, TechnicianOrdersState>(
         builder: (context, state) {
-          if (state is TechnicianOrdersInitial || state is TechnicianOrdersLoading) {
+          if (state is TechnicianOrdersInitial ||
+              state is TechnicianOrdersLoading) {
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               itemCount: 3,
               itemBuilder: (context, index) => const SkeletonOrderCard(),
             );
@@ -70,33 +76,83 @@ class _RequestsScreenState extends State<RequestsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.inbox, size: 64, color: Colors.grey.shade300),
-                  const SizedBox(height: 16),
-                  Text(lang.noPendingRequests),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: cs.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.inbox_rounded,
+                      size: 36,
+                      color: cs.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(lang.noPendingRequests, style: tt.titleMedium),
                 ],
               ),
             );
           }
           if (state is TechnicianOrdersFailure) {
-            return Center(child: Text(state.errorMessage));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  state.errorMessage,
+                  textAlign: TextAlign.center,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ),
+            );
           }
           if (state is TechnicianOrdersSuccess) {
             final orders = state.orders;
-            final currentUserId = (context.read<ProfileCubit>().state is ProfileSuccess)
-                ? (context.read<ProfileCubit>().state as ProfileSuccess).profile.id
+            final currentUserId =
+                (context.read<ProfileCubit>().state is ProfileSuccess)
+                ? (context.read<ProfileCubit>().state as ProfileSuccess)
+                      .profile
+                      .id
                 : -1;
             return RefreshIndicator(
-              onRefresh: () => context.read<TechnicianOrdersCubit>().getOrders(),
+              onRefresh: () =>
+                  context.read<TechnicianOrdersCubit>().getOrders(),
               child: ListView.builder(
                 controller: _scrollController,
-                padding: const EdgeInsets.all(16),
+                // Trailing clearance so the last request card can scroll
+                // above the floating nav bar (extendBody overlay).
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  20 + CustomNavBar.clearanceOf(context),
+                ),
                 itemCount: orders.length,
                 itemBuilder: (context, index) {
                   final order = orders[index];
                   final isCustomer = order.clientId == currentUserId;
-                  return OrderCard(
+                  // Orders the worker was hired for use the redesigned
+                  // request card; orders the worker placed as a client
+                  // keep the customer OrderCard (cancel/confirm flows).
+                  if (isCustomer) {
+                    return OrderCard(
+                      order: order,
+                      isCustomer: isCustomer,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => OrderDetailsScreen(
+                              order: order,
+                              isCustomer: isCustomer,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }
+                  return WorkerRequestCard(
                     order: order,
-                    isCustomer: isCustomer,
                     onTap: () {
                       Navigator.push(
                         context,

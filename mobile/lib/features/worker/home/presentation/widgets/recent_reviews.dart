@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/shared/workers/data/models/worker_stats.dart';
 import 'package:mongez/features/worker/home/presentation/cubit/worker_stats_cubit.dart';
 import 'package:mongez/features/worker/home/presentation/screens/worker_reviews_screen.dart';
@@ -24,11 +25,11 @@ class RecentReviews extends StatelessWidget {
             children: [
               Text(
                 lang.recentReviews,
-                style: theme.textTheme.titleMedium?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               for (final WorkerStatsReview r in reviews) ReviewTile(review: r),
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -60,13 +61,16 @@ class ReviewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final tt = theme.textTheme;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.2)),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: theme.brightness == Brightness.light
+            ? AppShadows.card
+            : AppShadows.cardDark,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,8 +78,8 @@ class ReviewTile extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 14,
-                backgroundColor: cs.primary.withValues(alpha: 0.15),
+                radius: 16,
+                backgroundColor: cs.primaryContainer,
                 child: Text(
                   review.displayName.isNotEmpty
                       ? review.displayName[0].toUpperCase()
@@ -88,11 +92,23 @@ class ReviewTile extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  review.displayName,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      review.displayName,
+                      style: tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    Text(
+                      _formatDate(review.createdAt),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Row(
@@ -101,23 +117,31 @@ class ReviewTile extends StatelessWidget {
                   return Icon(
                     filled ? Icons.star_rounded : Icons.star_outline_rounded,
                     size: 16,
-                    color: Colors.amber,
+                    color: filled
+                        ? AppColors.highlight
+                        : cs.onSurfaceVariant.withValues(alpha: 0.4),
                   );
                 }),
               ),
             ],
           ),
           if (review.review.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               review.review,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: tt.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
+                height: 1.5,
               ),
             ),
           ],
         ],
       ),
     );
+  }
+
+  String _formatDate(DateTime dt) {
+    if (dt.millisecondsSinceEpoch == 0) return '';
+    return "${dt.day}/${dt.month}/${dt.year}";
   }
 }

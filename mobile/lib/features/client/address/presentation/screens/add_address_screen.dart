@@ -92,7 +92,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -101,11 +101,13 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     const SizedBox(height: 8),
                     Text(
                       lang.governorateHint,
-                      style: textTheme.titleLarge?.copyWith(
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     FutureBuilder<List<Governorate>>(
                       future: _governoratesFuture,
                       builder: (context, snap) {
@@ -129,10 +131,15 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                 vertical: 14,
                               ),
                               decoration: BoxDecoration(
-                                color: colorScheme.errorContainer.withValues(
-                                  alpha: 0.25,
+                                color: colorScheme.error.withValues(
+                                  alpha: 0.1,
                                 ),
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: colorScheme.error.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                ),
                               ),
                               child: Row(
                                 children: [
@@ -143,6 +150,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                       lang.failedToLoad,
                                       style: textTheme.bodyMedium?.copyWith(
                                         color: colorScheme.error,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -157,10 +165,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           isExpanded: true,
                           decoration: InputDecoration(
                             hintText: lang.governorateHint,
-                            prefixIcon: Icon(
-                              Icons.map_outlined,
-                              color: textTheme.bodySmall?.color,
-                            ),
+                            prefixIcon:
+                                const Icon(Icons.map_outlined),
                           ),
                           items: govs
                               .map(
@@ -183,14 +189,17 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     const SizedBox(height: 24),
                     Text(
                       lang.addressDetails,
-                      style: textTheme.titleLarge?.copyWith(
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     CustomFormField(
                       controller: _cityCtrl,
                       hintText: lang.areaDistrictHint,
+                      preIcon: const Icon(Icons.map_outlined),
                       validator: (v) => v == null || v.trim().isEmpty
                           ? lang.thisFieldRequired
                           : null,
@@ -200,6 +209,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       controller: _addressCtrl,
                       hintText: lang.addressDetailsHint,
                       keyboardType: TextInputType.multiline,
+                      preIcon: const Icon(Icons.home_outlined),
                       validator: (v) => v == null || v.trim().isEmpty
                           ? lang.thisFieldRequired
                           : null,
@@ -212,18 +222,20 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           onChanged: (bool? value) {
                             setState(() => _isDefault = value ?? false);
                           },
-                          activeColor: AppColors.primary,
-                          checkColor: Colors.white,
-                          side: const BorderSide(
-                            color: AppColors.textTertiary,
+                          activeColor: colorScheme.primary,
+                          checkColor: colorScheme.onPrimary,
+                          side: BorderSide(
+                            color: colorScheme.outline,
                             width: 2,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          lang.makeDefault,
-                          style: textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Text(
+                            lang.makeDefault,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],

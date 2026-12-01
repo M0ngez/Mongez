@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/core/widgets/app_network_image.dart';
 import 'package:mongez/features/shared/profile/data/models/profile_model.dart';
 import 'package:mongez/features/shared/profile/presentation/cubit/profile_cubit.dart';
@@ -86,7 +87,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final lang = S.of(context);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final tt = theme.textTheme;
 
     return BlocConsumer<ProfileCubit, ProfileState>(
       // Only react when the change came from OUR Save click. Other
@@ -125,6 +125,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       builder: (ctx, state) {
         // Only show the spinner when this screen kicked off the work.
         final loading = _saving && state is ProfileLoading;
+        final isDark = theme.brightness == Brightness.dark;
         return Scaffold(
           appBar: CustomAppBar(title: lang.editProfile),
           body: AbsorbPointer(
@@ -137,45 +138,71 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: cs.primary.withValues(alpha: 0.1),
-                        ),
-                        // Foreground border so the photo fills the
-                        // circle edge-to-edge (a decoration border
-                        // pads the child and leaves a ring).
-                        foregroundDecoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: cs.outline.withValues(alpha: 0.4),
-                            width: 2,
-                          ),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: widget.profile.profileImage != null
-                            ? AppNetworkImage(
-                                imageUrl: widget.profile.profileImage!,
-                                fit: BoxFit.cover,
-                                cacheWidth: 120,
-                                errorWidget: (_, _, _) => Icon(
-                                  Icons.person_rounded,
-                                  size: 60,
-                                  color: cs.primary,
-                                ),
-                              )
-                            : Icon(
-                                Icons.person_rounded,
-                                size: 60,
-                                color: cs.primary,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 120,
+                            height: 120,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: cs.primaryContainer,
+                            ),
+                            // Foreground border so the photo fills the
+                            // circle edge-to-edge (a decoration border
+                            // pads the child and leaves a ring).
+                            foregroundDecoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: cs.primary.withValues(alpha: 0.35),
+                                width: 2.5,
                               ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: widget.profile.profileImage != null
+                                ? AppNetworkImage(
+                                    imageUrl: widget.profile.profileImage!,
+                                    fit: BoxFit.cover,
+                                    cacheWidth: 120,
+                                    errorWidget: (_, _, _) => Icon(
+                                      Icons.person_rounded,
+                                      size: 60,
+                                      color: cs.onPrimaryContainer,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.person_rounded,
+                                    size: 60,
+                                    color: cs.onPrimaryContainer,
+                                  ),
+                          ),
+                          // View-only badge — the avatar comes from Google /
+                          // the uploaded image; editing happens elsewhere.
+                          PositionedDirectional(
+                            bottom: 0,
+                            end: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: cs.surface,
+                                shape: BoxShape.circle,
+                                boxShadow: isDark
+                                    ? AppShadows.cardDark
+                                    : AppShadows.card,
+                              ),
+                              child: Icon(
+                                Icons.lock_outline_rounded,
+                                size: 16,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Text(lang.personal, style: tt.titleSmall),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 28),
+                    _FormSectionLabel(lang.personal),
+                    const SizedBox(height: 10),
                     TextFormField(
                       controller: _nameCtrl,
                       decoration: InputDecoration(
@@ -211,12 +238,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       decoration: InputDecoration(
                         labelText: lang.emailOptional,
                         prefixIcon: const Icon(Icons.email_outlined),
+                        suffixIcon: Icon(
+                          Icons.lock_outline_rounded,
+                          size: 18,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
 
-                    Text(lang.addresses, style: tt.titleSmall),
-                    const SizedBox(height: 8),
+                    _FormSectionLabel(lang.addresses),
+                    const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: () => Navigator.push(
                         context,
@@ -235,15 +267,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     FilledButton.icon(
                       onPressed: loading ? null : _onSubmit,
                       icon: loading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: cs.onPrimary,
                               ),
                             )
-                          : const Icon(Icons.check),
+                          : const Icon(Icons.check_rounded),
                       label: Text(loading ? lang.saving : lang.saveChanges),
                     ),
                   ],
@@ -253,6 +285,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Small tertiary group header above each block of fields.
+class _FormSectionLabel extends StatelessWidget {
+  final String text;
+  const _FormSectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Text(
+      text,
+      style: tt.labelMedium?.copyWith(
+        color: cs.onSurfaceVariant,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+      ),
     );
   }
 }

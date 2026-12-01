@@ -16,12 +16,24 @@ class ThirdScreen extends StatelessWidget {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
-            return Image.asset(
-              'assets/images/three.png',
-              width: constraints.maxWidth > 400
-                  ? 500
-                  : constraints.maxWidth * 0.9,
-              fit: BoxFit.contain,
+            final width = constraints.maxWidth > 400
+                ? 500.0
+                : constraints.maxWidth * 0.9;
+            return Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: colorScheme.outline.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Image.asset(
+                'assets/images/three.png',
+                width: double.infinity,
+                fit: BoxFit.contain,
+              ),
             );
           },
         ),
@@ -32,9 +44,9 @@ class ThirdScreen extends StatelessWidget {
         Text(
           lang.easyRequests,
           textAlign: TextAlign.center,
-          style: textTheme.titleLarge?.copyWith(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
+          style: textTheme.displaySmall?.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
             color: colorScheme.primary,
           ),
         ),
@@ -47,9 +59,8 @@ class ThirdScreen extends StatelessWidget {
           child: Text(
             lang.thirdScreenDesc,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              fontSize: 18,
-              height: 1.5,
+            style: textTheme.bodyLarge?.copyWith(
+              height: 1.6,
               color: textTheme.bodyMedium?.color,
             ),
           ),
