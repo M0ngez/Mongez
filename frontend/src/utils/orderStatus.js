@@ -27,7 +27,7 @@ export const ORDER_STATUSES = [
 ];
 
 // Order.CANCELLATION_REASON_CHOICES on the backend. WORKER_DELAY means the
-// cancel only became possible once the 1-hour post-accept window elapsed —
+// cancel only became possible once the 24-hour post-accept window elapsed —
 // the worker accepted and never showed up on time.
 export const REASON_WORKER_DELAY = 'WORKER_DELAY';
 

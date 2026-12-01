@@ -6,27 +6,24 @@ import 'package:mongez/generated/l10n.dart';
 class FilterResult {
   final int? categoryId;
   final double? minRating;
-  final bool? isAvailable;
 
-  const FilterResult({this.categoryId, this.minRating, this.isAvailable});
+  const FilterResult({this.categoryId, this.minRating});
 }
 
 Future<FilterResult?> showFilterSheet(
   BuildContext context, {
   int? initialCategoryId,
   double? initialMinRating,
-  bool? initialIsAvailable,
 }) {
   return showModalBottomSheet<FilterResult>(
     context: context,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => _FilterSheet(
       initialCategoryId: initialCategoryId,
       initialMinRating: initialMinRating,
-      initialIsAvailable: initialIsAvailable,
     ),
   );
 }
@@ -34,12 +31,10 @@ Future<FilterResult?> showFilterSheet(
 class _FilterSheet extends StatefulWidget {
   final int? initialCategoryId;
   final double? initialMinRating;
-  final bool? initialIsAvailable;
 
   const _FilterSheet({
     this.initialCategoryId,
     this.initialMinRating,
-    this.initialIsAvailable,
   });
 
   @override
@@ -49,14 +44,12 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   int? _selectedCategoryId;
   double _minRating = 0;
-  bool _isAvailable = false;
 
   @override
   void initState() {
     super.initState();
     _selectedCategoryId = widget.initialCategoryId;
     _minRating = widget.initialMinRating ?? 0;
-    _isAvailable = widget.initialIsAvailable ?? false;
   }
 
   @override
@@ -71,7 +64,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       padding: EdgeInsets.only(
         left: 24,
         right: 24,
-        top: 24,
+        top: 12,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       child: Column(
@@ -83,18 +76,18 @@ class _FilterSheetState extends State<_FilterSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: colorScheme.onSurface.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text(lang.filter, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(lang.filter, style: textTheme.headlineSmall?.copyWith(fontSize: 18)),
           const SizedBox(height: 20),
 
           // Category
-          Text(lang.category, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
+          Text(lang.category, style: textTheme.titleSmall),
+          const SizedBox(height: 10),
           BlocBuilder<CategoriesCubit, CategoriesState>(
             builder: (context, state) {
               if (state is! CategoriesSuccess) {
@@ -130,7 +123,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           const SizedBox(height: 20),
 
           // Rating filter
-          Text(lang.minimumRating, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(lang.minimumRating, style: textTheme.titleSmall),
           const SizedBox(height: 4),
           Row(
             children: [
@@ -155,33 +148,17 @@ class _FilterSheetState extends State<_FilterSheet> {
           ),
           const SizedBox(height: 12),
 
-          // Availability
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(lang.availableOnly, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-            value: _isAvailable,
-            onChanged: (v) => setState(() => _isAvailable = v),
-          ),
           const SizedBox(height: 24),
 
-          // Apply button
+          // Apply button — theme primary CTA (height 52, radius 14).
           SizedBox(
             width: double.infinity,
-            height: 48,
             child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               onPressed: () => Navigator.pop(
                 context,
                 FilterResult(
                   categoryId: _selectedCategoryId,
                   minRating: _minRating > 0 ? _minRating : null,
-                  isAvailable: _isAvailable ? true : null,
                 ),
               ),
               child: Text(lang.applyFilters),

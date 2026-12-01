@@ -10,13 +10,13 @@ import 'package:mongez/features/worker/home/presentation/widgets/service_summary
 import 'package:mongez/features/worker/home/presentation/widgets/stats_grid.dart';
 import 'package:mongez/features/worker/home/presentation/widgets/worker_header_card.dart';
 import 'package:mongez/features/worker/requests/presentation/cubit/technician_orders_cubit.dart';
+import 'package:mongez/core/widgets/custom_nav_bar.dart';
 import 'package:mongez/generated/l10n.dart';
 
 /// Worker home — purpose-built for the role.
 ///
 /// Layout, top-down:
-///   1. Header card — name, governorate, Verified chip + an
-///      Online/Offline switch tied to WorkerProfile.is_available.
+///   1. Header card — name, governorate and Verified chip.
 ///   2. "No profile yet" CTA — only for workers who registered but
 ///      never completed AddService; tap → AddServiceScreen.
 ///   3. Stats grid — completed jobs (lifetime + this-month), pending
@@ -72,15 +72,21 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen> {
       // Workers can hire other workers — e.g. a plumber who needs an
       // electrician at home. The backend blocks ordering your own
       // profession; for any other category this just works.
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const CategoriesScreen(isCustomer: true),
+      // The extra bottom padding raises the FAB clear of the floating
+      // nav bar — with extendBody the body now reaches the screen
+      // bottom, so the default FAB offset would land behind the bar.
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: CustomNavBar.clearanceOf(context)),
+        child: FloatingActionButton.extended(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const CategoriesScreen(isCustomer: true),
+            ),
           ),
+          icon: const Icon(Icons.add_shopping_cart_rounded),
+          label: Text(S.of(context).needAService),
         ),
-        icon: const Icon(Icons.add_shopping_cart_rounded),
-        label: Text(S.of(context).needAService),
       ),
       // Re-fetch stats whenever the orders cubit emits — covers Accept,
       // Reject, Mark-finished. Counters refresh without waiting for the
@@ -88,13 +94,23 @@ class _WorkerHomeScreenState extends State<WorkerHomeScreen> {
       body: BlocListener<TechnicianOrdersCubit, TechnicianOrdersState>(
         listener: (_, _) => _statsCubit?.load(),
         child: SafeArea(
+          // Content must reach the screen bottom so it scrolls behind
+          // the floating nav bar (extendBody overlay).
+          bottom: false,
           child: RefreshIndicator(
             onRefresh: () async {
               _ordersCubit?.getOrders();
               await _statsCubit?.load();
             },
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              // Trailing clearance so the last section can scroll above
+              // the floating nav bar.
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                32 + CustomNavBar.clearanceOf(context),
+              ),
               children: const [
                 WorkerHeaderCard(),
                 SizedBox(height: 16),

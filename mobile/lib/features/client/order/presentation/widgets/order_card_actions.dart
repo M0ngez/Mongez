@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/client/order/data/models/order_model.dart';
 import 'package:mongez/features/client/order/presentation/cubit/customer_orders_cubit.dart';
 import 'package:mongez/features/client/order/presentation/widgets/order_status_actions.dart';
@@ -62,24 +63,35 @@ class _OrderCardActionsState extends State<OrderCardActions> {
     }
     final acceptedAt = DateTime.tryParse(widget.order.acceptedAt!);
     if (acceptedAt == null) return;
-    final deadline = acceptedAt.toUtc().add(const Duration(hours: 1));
+    final deadline = acceptedAt.toUtc().add(const Duration(hours: 24));
 
     void tick() {
       final now = DateTime.now().toUtc();
       final diff = deadline.difference(now);
       if (!mounted) return;
       if (diff.isNegative) {
+        if (_lateCancelReady) {
+          _countdownTimer?.cancel();
+          return;
+        }
         _countdownTimer?.cancel();
         setState(() {
           _remaining = Duration.zero;
           _lateCancelReady = true;
         });
-      } else {
-        setState(() {
-          _remaining = diff;
-          _lateCancelReady = false;
-        });
+        return;
       }
+      // Round up to the next whole minute so the label counts down in whole
+      // minutes (24:00 → 0:01) and never shows 0:00 while time is left, and
+      // only rebuild when the displayed minute actually changes (or when a
+      // stale late-flag has to be cleared) — the timer still ticks every
+      // second so the late-cancel state lands on time.
+      final shown = Duration(minutes: (diff.inSeconds + 59) ~/ 60);
+      if (!_lateCancelReady && _remaining == shown) return;
+      setState(() {
+        _remaining = shown;
+        _lateCancelReady = false;
+      });
     }
 
     tick();
@@ -90,19 +102,24 @@ class _OrderCardActionsState extends State<OrderCardActions> {
   Widget build(BuildContext context) {
     final lang = S.of(context);
     final theme = Theme.of(context);
+    final tt = theme.textTheme;
 
     if (widget.isCustomer) {
       if (widget.order.status == OrderStatus.pending) {
         return Row(
           children: [
-            Icon(Icons.hourglass_empty, size: 16, color: Colors.orange),
+            const Icon(Icons.hourglass_empty,
+                size: 16, color: AppColors.warning),
             const SizedBox(width: 6),
-            Text(lang.pending, style: TextStyle(color: Colors.orange, fontSize: 13)),
+            Text(lang.pending,
+                style: tt.labelMedium?.copyWith(
+                    color: AppColors.warning, fontWeight: FontWeight.w700)),
             const Spacer(),
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+              style:
+                  TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
               onPressed: _isCancelling ? null : () => _showCancelDialog(context),
-              child: _spinnerOr(_isCancelling, lang.cancel, color: Colors.white),
+              child: _spinnerOr(_isCancelling, lang.cancel),
             ),
           ],
         );
@@ -111,30 +128,39 @@ class _OrderCardActionsState extends State<OrderCardActions> {
         if (_lateCancelReady) {
           return Row(
             children: [
-              Icon(Icons.warning_amber_rounded, size: 16, color: Colors.red),
+              const Icon(Icons.warning_amber_rounded,
+                  size: 16, color: AppColors.danger),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   lang.workerLateCancel,
-                  style: TextStyle(color: Colors.red.shade700, fontSize: 13, fontWeight: FontWeight.w600),
+                  style: tt.labelMedium?.copyWith(
+                    color: AppColors.danger,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               TextButton(
-                style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                onPressed: _isCancelling ? null : () => _showCancelDialog(context),
-                child: _spinnerOr(_isCancelling, lang.cancel, color: Colors.white),
+                style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error),
+                onPressed:
+                    _isCancelling ? null : () => _showCancelDialog(context),
+                child: _spinnerOr(_isCancelling, lang.cancel),
               ),
             ],
           );
         }
         return Row(
           children: [
-            Icon(Icons.check_circle, size: 16, color: Colors.green),
+            const Icon(Icons.check_circle, size: 16, color: AppColors.success),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 '${widget.order.workerName ?? lang.serviceProvider} accepted — ${lang.cancelIn(formatCountdown(_remaining))}',
-                style: TextStyle(color: Colors.green.shade700, fontSize: 13),
+                style: tt.labelMedium?.copyWith(
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -146,10 +172,14 @@ class _OrderCardActionsState extends State<OrderCardActions> {
           children: [
             Row(
               children: [
-                Icon(Icons.check_circle, size: 16, color: Colors.purple),
+                const Icon(Icons.check_circle,
+                    size: 16, color: AppColors.highlight),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(lang.workerMarkedFinished, style: TextStyle(color: Colors.purple.shade700, fontSize: 13)),
+                  child: Text(lang.workerMarkedFinished,
+                      style: tt.labelMedium?.copyWith(
+                          color: AppColors.highlight,
+                          fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -157,25 +187,28 @@ class _OrderCardActionsState extends State<OrderCardActions> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _isConfirming ? null : () => _doConfirmCompletion(context),
+                onPressed:
+                    _isConfirming ? null : () => _doConfirmCompletion(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  backgroundColor: theme.colorScheme.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: _spinnerOr(_isConfirming, lang.confirmCompletion, color: Colors.white),
+                child: _spinnerOr(_isConfirming, lang.confirmCompletion),
               ),
             ),
           ],
         );
       }
       if (widget.order.status == OrderStatus.completed) {
-        return _statusLine(Icons.check_circle, Colors.green, lang.completed);
+        return _statusLine(context, Icons.check_circle, AppColors.success,
+            lang.completed);
       }
       if (widget.order.status == OrderStatus.rejected) {
-        return _statusLine(Icons.cancel, Colors.red, lang.rejectedByWorker);
+        return _statusLine(
+            context, Icons.cancel, AppColors.danger, lang.rejectedByWorker);
       }
       if (widget.order.status == OrderStatus.cancelled) {
         return _cancelledLine(lang);
@@ -188,13 +221,12 @@ class _OrderCardActionsState extends State<OrderCardActions> {
               child: ElevatedButton(
                 onPressed: _isAccepting ? null : () => _doAccept(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: _spinnerOr(_isAccepting, lang.accept, color: Colors.white),
+                child: _spinnerOr(_isAccepting, lang.accept),
               ),
             ),
             const SizedBox(width: 12),
@@ -203,12 +235,12 @@ class _OrderCardActionsState extends State<OrderCardActions> {
                 onPressed: _isRejecting ? null : () => _doReject(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.error,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: _spinnerOr(_isRejecting, lang.cancel, color: Colors.white),
+                child: _spinnerOr(_isRejecting, lang.cancel),
               ),
             ),
           ],
@@ -220,37 +252,44 @@ class _OrderCardActionsState extends State<OrderCardActions> {
           children: [
             Row(
               children: [
-                Icon(Icons.build, size: 16, color: Colors.blue),
+                const Icon(Icons.build, size: 16, color: AppColors.info),
                 const SizedBox(width: 6),
-                Text(lang.inProgress, style: TextStyle(color: Colors.blue.shade700, fontSize: 13)),
+                Text(lang.inProgress,
+                    style: tt.labelMedium?.copyWith(
+                        color: AppColors.info, fontWeight: FontWeight.w700)),
               ],
             ),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _isMarkingFinished ? null : () => _doMarkFinished(context),
+                onPressed:
+                    _isMarkingFinished ? null : () => _doMarkFinished(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  backgroundColor: AppColors.success,
+                  foregroundColor: AppColors.onPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: _spinnerOr(_isMarkingFinished, lang.markAsFinished, color: Colors.white),
+                child: _spinnerOr(_isMarkingFinished, lang.markAsFinished),
               ),
             ),
           ],
         );
       }
       if (widget.order.status == OrderStatus.waitingConfirmation) {
-        return _statusLine(Icons.hourglass_top, Colors.purple, lang.waitingConfirmation);
+        return _statusLine(context, Icons.hourglass_top, AppColors.highlight,
+            lang.waitingConfirmation);
       }
       if (widget.order.status == OrderStatus.completed) {
-        return _statusLine(Icons.check_circle, Colors.green, lang.completed);
+        return _statusLine(context, Icons.check_circle, AppColors.success,
+            lang.completed);
       }
       if (widget.order.status == OrderStatus.rejected) {
-        return _statusLine(Icons.cancel, Colors.red, lang.rejectedByYou);
+        return _statusLine(
+            context, Icons.cancel, AppColors.danger, lang.rejectedByYou);
       }
       if (widget.order.status == OrderStatus.cancelled) {
         return _cancelledLine(lang);
@@ -260,18 +299,30 @@ class _OrderCardActionsState extends State<OrderCardActions> {
     return const SizedBox();
   }
 
-  Widget _spinnerOr(bool isLoading, String label, {Color color = Colors.white}) {
+  Widget _spinnerOr(bool isLoading, String label) {
+    final cs = Theme.of(context).colorScheme;
     if (!isLoading) return Text(label);
-    return const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white));
+    return SizedBox(
+      width: 16,
+      height: 16,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: cs.onPrimary,
+      ),
+    );
   }
 
-  Widget _statusLine(IconData icon, Color color, String text) {
+  Widget _statusLine(
+      BuildContext context, IconData icon, Color color, String text) {
+    final tt = Theme.of(context).textTheme;
     return Row(
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(text, style: TextStyle(color: color, fontSize: 13)),
+          child: Text(text,
+              style: tt.labelMedium
+                  ?.copyWith(color: color, fontWeight: FontWeight.w700)),
         ),
       ],
     );
@@ -285,14 +336,16 @@ class _OrderCardActionsState extends State<OrderCardActions> {
         widget.order.cancellationReason == kCancellationReasonWorkerDelay;
     if (chargedToWorker) {
       return _statusLine(
+        context,
         Icons.warning_amber_rounded,
-        Colors.red,
+        AppColors.danger,
         widget.isCustomer ? lang.cancelledWorkerLate : lang.cancelledYouWereLate,
       );
     }
     return _statusLine(
+      context,
       Icons.cancel,
-      Colors.grey,
+      AppColors.textSecondary,
       widget.isCustomer ? lang.cancelledByYou : lang.cancelledByCustomer,
     );
   }

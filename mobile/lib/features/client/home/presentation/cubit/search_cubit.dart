@@ -15,7 +15,6 @@ class SearchCubit extends Cubit<SearchState> {
   int? _categoryId;
   String? _search;
   double? _minRating;
-  bool? _isAvailable;
 
   void reset() {
     _allWorkers = [];
@@ -24,7 +23,6 @@ class SearchCubit extends Cubit<SearchState> {
     _categoryId = null;
     _search = null;
     _minRating = null;
-    _isAvailable = null;
     emit(SearchInitial());
   }
 
@@ -53,18 +51,9 @@ class SearchCubit extends Cubit<SearchState> {
     _load();
   }
 
-  void setAvailability(bool? isAvailable) {
-    _isAvailable = isAvailable;
-    _currentPage = 1;
-    _allWorkers = [];
-    _hasMore = true;
-    _load();
-  }
-
-  void setFilters({int? categoryId, double? minRating, bool? isAvailable}) {
+  void setFilters({int? categoryId, double? minRating}) {
     _categoryId = categoryId;
     _minRating = minRating;
-    _isAvailable = isAvailable;
     _currentPage = 1;
     _allWorkers = [];
     _hasMore = true;
@@ -74,7 +63,6 @@ class SearchCubit extends Cubit<SearchState> {
   void clearFilters() {
     _categoryId = null;
     _minRating = null;
-    _isAvailable = null;
     _currentPage = 1;
     _allWorkers = [];
     _hasMore = true;
@@ -97,7 +85,6 @@ class SearchCubit extends Cubit<SearchState> {
   int? get categoryId => _categoryId;
   String? get search => _search;
   double? get minRating => _minRating;
-  bool? get isAvailable => _isAvailable;
 
   Future<void> _load() async {
     emit(SearchLoading());
@@ -105,7 +92,6 @@ class SearchCubit extends Cubit<SearchState> {
       categoryId: _categoryId,
       search: _search,
       minRating: _minRating,
-      isAvailable: _isAvailable,
       page: _currentPage,
     );
     result.fold(

@@ -129,7 +129,7 @@ class Order(models.Model):
 
         Uses real data only. Cancellations are split into the two buckets
         the cancel endpoint distinguishes: those charged to the worker
-        (WORKER_DELAY — the client cancelled only once the 1-hour window
+        (WORKER_DELAY — the client cancelled only once the 24-hour window
         had elapsed, i.e. the worker was late) and every other one
         (cancelled_by_client). The two always add up to `cancelled_orders`
         so the admin UI can render the breakdown without arithmetic gaps,

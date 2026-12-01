@@ -159,7 +159,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "هل أنت متأكد أنك تريد إلغاء هذا الطلب؟",
     ),
     "cancelWithinHour": MessageLookupByLibrary.simpleMessage(
-      "تقدر تلغي الطلب خلال ساعة واحدة بعد ما الفني يقبل.",
+      "تقدر تلغي الطلب خلال 24 ساعة بعد ما الفني يقبل.",
     ),
     "canceled": MessageLookupByLibrary.simpleMessage("ملغي"),
     "cancelledByCustomer": MessageLookupByLibrary.simpleMessage(

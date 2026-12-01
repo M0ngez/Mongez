@@ -15,7 +15,7 @@ String? _absoluteMediaUrl(String? raw) {
 /// Mirrors `Order.WORKER_DELAY` in `Order.CANCELLATION_REASON_CHOICES` on
 /// the backend. The backend derives the value from timing rather than from
 /// anything the client says: a cancel that only unlocked once the
-/// one-hour post-accept window elapsed means the technician accepted and
+/// 24-hour post-accept window elapsed means the technician accepted and
 /// never showed up on time.
 const kCancellationReasonWorkerDelay = 'WORKER_DELAY';
 
@@ -85,7 +85,7 @@ class OrderModel extends Equatable {
   final String? scheduledFor;
 
   /// Why the order was cancelled, from `Order.CANCELLATION_REASON_CHOICES`:
-  /// `WORKER_DELAY` when the cancel only became possible once the one-hour
+  /// `WORKER_DELAY` when the cancel only became possible once the 24-hour
   /// post-accept window elapsed (the technician accepted and never showed
   /// up on time), `OTHER` when the order was cancelled before anyone was
   /// assigned. Null for orders that aren't cancelled.

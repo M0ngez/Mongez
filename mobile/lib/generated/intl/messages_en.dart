@@ -164,7 +164,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Are you sure you want to cancel this request?",
     ),
     "cancelWithinHour": MessageLookupByLibrary.simpleMessage(
-      "You can cancel the order within one hour after the technician accepts.",
+      "You can cancel the order within 24 hours after the technician accepts.",
     ),
     "canceled": MessageLookupByLibrary.simpleMessage("Canceled"),
     "cancelledByCustomer": MessageLookupByLibrary.simpleMessage(

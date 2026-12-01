@@ -287,7 +287,7 @@
   "phoneTooLong": "Phone number is too long",
   "addPhotosOrVoice": "Add up to 4 photos or a voice note (max 2 min) to explain the issue",
   "maxPhotosReached": "Maximum of 4 photos reached",
-  "cancelWithinHour": "You can cancel the order within one hour after the technician accepts.",
+  "cancelWithinHour": "You can cancel the order within 24 hours after the technician accepts.",
   "notSet": "Not set",
   "addressLabelHint": "e.g. Home, Office",
   "governorateHint": "Governorate",

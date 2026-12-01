@@ -528,7 +528,7 @@ class OrderCancelView(APIView):
 
     Cancellation rules:
       - PENDING    → always allowed (no worker started yet)
-      - ACCEPTED   → allowed only AFTER 1 hour of worker acceptance
+      - ACCEPTED   → allowed only AFTER 24 hours of worker acceptance
       - otherwise  → blocked
 
     The *reason* is derived from the order's status at cancellation time
@@ -540,7 +540,7 @@ class OrderCancelView(APIView):
                                 was even on the job. Not the worker's
                                 fault, nothing to hold them to.
       - ACCEPTED  → WORKER_DELAY reaching this branch is only possible
-                                once the 1-hour window has elapsed, i.e.
+                                once the 24-hour window has elapsed, i.e.
                                 the worker accepted and then never showed
                                 up on time.
 
@@ -569,10 +569,10 @@ class OrderCancelView(APIView):
                     {"error": "Cannot cancel — acceptance time is unknown."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            deadline = order.accepted_at + timedelta(hours=1)
+            deadline = order.accepted_at + timedelta(hours=24)
             if dj_timezone.now() < deadline:
                 return Response(
-                    {"error": "You can cancel after 1 hour if the worker has not started."},
+                    {"error": "You can cancel after 24 hours if the worker has not started."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         else:
@@ -630,7 +630,7 @@ class OrderCancelView(APIView):
                 translation_params={"order_id": order.id},
             )
 
-        # An accepted job was cancelled after the 1-hour window → the
+        # An accepted job was cancelled after the 24-hour window → the
         # worker was late and the cancellation is charged to them. Surface
         # it to every admin so they can follow up. Reaching this branch at
         # all means `reason` is WORKER_DELAY (see above), so testing the

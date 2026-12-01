@@ -93,13 +93,11 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
       context,
       initialCategoryId: cubit.categoryId,
       initialMinRating: cubit.minRating,
-      initialIsAvailable: cubit.isAvailable,
     );
     if (result != null && context.mounted) {
       cubit.setFilters(
         categoryId: result.categoryId,
         minRating: result.minRating,
-        isAvailable: result.isAvailable,
       );
     }
   }
@@ -108,16 +106,19 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
   Widget build(BuildContext context) {
     final lang = S.of(context);
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final textTheme = theme.textTheme;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text(
           widget.initialCategoryName ?? lang.searchHint,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: textTheme.headlineSmall?.copyWith(fontSize: 18),
         ),
       ),
       body: Column(
@@ -148,7 +149,7 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                 }
                 if (state is SearchLoading) {
                   return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     itemCount: 3,
                     itemBuilder: (context, index) => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
@@ -158,17 +159,32 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                 }
                 if (state is SearchFailure) {
                   return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(state.errorMessage, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () =>
-                              context.read<SearchCubit>().refresh(),
-                          child: Text(lang.retry),
-                        ),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 48,
+                            color: cs.primary.withValues(alpha: 0.4),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            state.errorMessage,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: textTheme.bodySmall?.color,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          OutlinedButton(
+                            onPressed: () =>
+                                context.read<SearchCubit>().refresh(),
+                            child: Text(lang.retry),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
@@ -180,14 +196,16 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.search_off,
+                            Icons.search_off_rounded,
                             size: 64,
-                            color: Colors.grey.shade300,
+                            color: cs.primary.withValues(alpha: 0.3),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             lang.noResultsFound,
-                            style: TextStyle(color: Colors.grey.shade500),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: textTheme.bodySmall?.color,
+                            ),
                           ),
                         ],
                       ),
@@ -197,7 +215,7 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                     onRefresh: () => context.read<SearchCubit>().refresh(),
                     child: ListView.builder(
                       controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: workers.length,
                       itemBuilder: (context, index) {
                         final worker = workers[index];

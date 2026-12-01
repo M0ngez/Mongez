@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mongez/core/di/services_locator.dart';
+import 'package:mongez/core/theme/app_colors.dart';
+import 'package:mongez/core/widgets/app_network_image.dart';
 import 'package:mongez/features/client/address/data/repositories/address_repository.dart';
 import 'package:mongez/features/shared/profile/presentation/cubit/profile_cubit.dart';
 import 'package:mongez/features/worker/home/presentation/cubit/worker_stats_cubit.dart';
@@ -45,7 +47,6 @@ class _WorkerHeaderCardState extends State<WorkerHeaderCard> {
         return BlocBuilder<WorkerStatsCubit, WorkerStatsState>(
           builder: (ctx, statsState) {
             final stats = statsState is WorkerStatsSuccess ? statsState.stats : null;
-            final isAvailable = stats?.isAvailable ?? false;
 
             return ListenableBuilder(
               listenable: _addressRepo,
@@ -59,14 +60,13 @@ class _WorkerHeaderCardState extends State<WorkerHeaderCard> {
                     : locationParts.join(' · ');
 
             return Container(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [cs.primary, cs.primary.withValues(alpha: 0.78)],
-                ),
-                borderRadius: BorderRadius.circular(20),
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: theme.brightness == Brightness.light
+                    ? AppShadows.card
+                    : AppShadows.cardDark,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,42 +74,90 @@ class _WorkerHeaderCardState extends State<WorkerHeaderCard> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Avatar with initial fallback — existing profile
+                      // data only, no new endpoint.
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          CircleAvatar(
+                            radius: 26,
+                            backgroundColor: cs.primaryContainer,
+                            child: ClipOval(
+                              child: (profile?.profileImage?.isNotEmpty ?? false)
+                                  ? AppNetworkImage(
+                                      imageUrl: profile!.profileImage!,
+                                      width: 52,
+                                      height: 52,
+                                      cacheWidth: 52,
+                                      errorWidget: (_, _, _) => Icon(
+                                        Icons.person_rounded,
+                                        size: 28,
+                                        color: cs.primary,
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.person_rounded,
+                                      size: 28,
+                                      color: cs.primary,
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               lang.welcomeBack,
-                              style: tt.bodyMedium?.copyWith(
-                                color: cs.onPrimary.withValues(alpha: 0.78),
+                              style: tt.labelMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               displayName,
                               style: tt.headlineSmall?.copyWith(
-                                color: cs.onPrimary,
+                                color: cs.onSurface,
                                 fontWeight: FontWeight.w700,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
+                            // Role line — profession (ar preferred, en
+                            // fallback) straight from the stats payload.
+                            if (stats != null &&
+                                (stats.professionAr.isNotEmpty ||
+                                    stats.profession.isNotEmpty)) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                stats.professionAr.isNotEmpty
+                                    ? stats.professionAr
+                                    : stats.profession,
+                                style: tt.bodySmall?.copyWith(
+                                  color: cs.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                             if (locationText.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Row(
                                 children: [
                                   Icon(
                                     Icons.location_on_outlined,
-                                    size: 16,
-                                    color: cs.onPrimary.withValues(alpha: 0.78),
+                                    size: 15,
+                                    color: cs.onSurfaceVariant,
                                   ),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       locationText,
-                                      style: tt.bodyMedium?.copyWith(
-                                        color:
-                                            cs.onPrimary.withValues(alpha: 0.78),
+                                      style: tt.bodySmall?.copyWith(
+                                        color: cs.onSurfaceVariant,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -122,22 +170,24 @@ class _WorkerHeaderCardState extends State<WorkerHeaderCard> {
                       ),
                       if (stats?.isVerified ?? false)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          margin: const EdgeInsetsDirectional.only(start: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: cs.onPrimary.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(20),
+                            color: AppColors.success.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.verified_rounded,
-                                  size: 14, color: cs.onPrimary),
+                                  size: 14, color: AppColors.success),
                               const SizedBox(width: 4),
                               Text(
                                 lang.verified,
                                 style: tt.labelSmall?.copyWith(
-                                  color: cs.onPrimary,
-                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -145,55 +195,10 @@ class _WorkerHeaderCardState extends State<WorkerHeaderCard> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  if (stats != null)
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: cs.onPrimary.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: isAvailable
-                                  ? const Color(0xFF34D399)
-                                  : Colors.white60,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              isAvailable
-                                  ? lang.availableDescription
-                                  : lang.offlineDescription,
-                              style:
-                                  tt.bodySmall?.copyWith(color: cs.onPrimary),
-                            ),
-                          ),
-                          Switch(
-                            value: isAvailable,
-                            onChanged: (v) => ctx
-                                .read<WorkerStatsCubit>()
-                                .toggleAvailability(v),
-                            activeThumbColor: Colors.white,
-                            activeTrackColor: const Color(0xFF34D399),
-                            inactiveThumbColor: Colors.white,
-                            inactiveTrackColor:
-                                cs.onPrimary.withValues(alpha: 0.3),
-                          ),
-                         ],
-                       ),
-                     ),
                  ],
                ),
              );
-               },
+                },
             );
           },
         );

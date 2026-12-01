@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/client/order/data/models/order_model.dart';
 import 'package:mongez/generated/l10n.dart';
 
+/// Remaining time as hours and minutes only (e.g. `23:45`, `0:07`) — the
+/// window is a day long now, so seconds would only add noise. Callers round
+/// the remaining time up to the next whole minute, which keeps the label
+/// from showing `0:00` while time is still left.
 String formatCountdown(Duration d) {
   final h = d.inHours;
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-  if (h > 0) return '$h:$m:$s';
-  return '$m:$s';
+  return '$h:$m';
 }
 
 /// Renders the role- and status-aware action area for an order.
@@ -51,7 +54,8 @@ class OrderStatusActions extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _banner(
-                color: Colors.red,
+                context,
+                color: AppColors.danger,
                 icon: Icons.warning_amber_rounded,
                 text: lang.workerLateCancel,
               ),
@@ -61,7 +65,8 @@ class OrderStatusActions extends StatelessWidget {
           );
         }
         return _banner(
-          color: Colors.green,
+          context,
+          color: AppColors.success,
           icon: Icons.check_circle,
           text:
               '${order.workerName ?? lang.serviceProvider} accepted — ${lang.cancelIn(formatCountdown(remaining))}',
@@ -69,7 +74,8 @@ class OrderStatusActions extends StatelessWidget {
       }
       if (order.status == OrderStatus.waitingConfirmation) {
         return _banner(
-          color: Colors.purple,
+          context,
+          color: AppColors.highlight,
           icon: Icons.check_circle,
           text: lang.workerMarkedFinished,
         );
@@ -77,24 +83,31 @@ class OrderStatusActions extends StatelessWidget {
       if (order.status == OrderStatus.completed) {
         return Row(
           children: [
-            Icon(Icons.check_circle, size: 16, color: Colors.green),
+            const Icon(Icons.check_circle,
+                size: 16, color: AppColors.success),
             const SizedBox(width: 6),
-            Text(
-              lang.completed,
-              style: TextStyle(color: Colors.green.shade700, fontSize: 13),
+            Expanded(
+              child: Text(
+                lang.completed,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         );
       }
       if (order.status == OrderStatus.rejected) {
         return _banner(
-          color: Colors.red,
+          context,
+          color: AppColors.danger,
           icon: Icons.cancel,
           text: lang.rejectedByWorker,
         );
       }
       if (order.status == OrderStatus.cancelled) {
-        return _cancelledBanner(lang);
+        return _cancelledBanner(context, lang);
       }
     } else {
       if (order.status == OrderStatus.pending) {
@@ -104,8 +117,7 @@ class OrderStatusActions extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onAccept,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -119,7 +131,7 @@ class OrderStatusActions extends StatelessWidget {
                 onPressed: onReject,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.error,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -135,7 +147,8 @@ class OrderStatusActions extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _banner(
-              color: Colors.blue,
+              context,
+              color: AppColors.info,
               icon: Icons.build,
               text: lang.serviceInProgress,
             ),
@@ -145,8 +158,9 @@ class OrderStatusActions extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onMarkFinished,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  backgroundColor: AppColors.success,
+                  foregroundColor: AppColors.onPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -159,24 +173,27 @@ class OrderStatusActions extends StatelessWidget {
       }
       if (order.status == OrderStatus.waitingConfirmation) {
         return _banner(
-          color: Colors.purple,
+          context,
+          color: AppColors.highlight,
           icon: Icons.hourglass_top,
           text: lang.waitingConfirmation,
         );
       }
       if (order.status == OrderStatus.cancelled) {
-        return _cancelledBanner(lang);
+        return _cancelledBanner(context, lang);
       }
       if (order.status == OrderStatus.rejected) {
         return _banner(
-          color: Colors.red,
+          context,
+          color: AppColors.danger,
           icon: Icons.cancel,
           text: lang.rejectedByYou,
         );
       }
       if (order.status == OrderStatus.completed) {
         return _banner(
-          color: Colors.green,
+          context,
+          color: AppColors.success,
           icon: Icons.check_circle,
           text: lang.completed,
         );
@@ -190,43 +207,49 @@ class OrderStatusActions extends StatelessWidget {
   /// cancelled: grey when the client backed out before anyone took the
   /// job, red when the cancellation was charged to this worker for being
   /// late. The role decides who the red text is addressed to.
-  Widget _cancelledBanner(S lang) {
+  Widget _cancelledBanner(BuildContext context, S lang) {
     final chargedToWorker =
         order.cancellationReason == kCancellationReasonWorkerDelay;
     if (chargedToWorker) {
       return _banner(
-        color: Colors.red,
+        context,
+        color: AppColors.danger,
         icon: Icons.warning_amber_rounded,
         text: isCustomer ? lang.cancelledWorkerLate : lang.cancelledYouWereLate,
       );
     }
     return _banner(
-      color: Colors.grey,
+      context,
+      color: AppColors.textSecondary,
       icon: Icons.cancel,
       text: isCustomer ? lang.cancelledByYou : lang.cancelledByCustomer,
     );
   }
 
-  Widget _banner({
-    required MaterialColor color,
+  Widget _banner(BuildContext context, {
+    required Color color,
     required IconData icon,
     required String text,
   }) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, color: color),
+          Icon(icon, color: color, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: color.shade700, fontWeight: FontWeight.w600),
+              style: tt.labelMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -242,7 +265,7 @@ class OrderStatusActions extends StatelessWidget {
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: theme.colorScheme.error,
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

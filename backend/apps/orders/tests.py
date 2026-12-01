@@ -184,16 +184,17 @@ class OrderCancellationReasonTests(APITestCase):
             address="12 Test St", governorate="cairo", city="Nasr City",
         )
 
-    def _accepted_order(self):
+    def _accepted_order(self, accepted_hours=25):
         return Order.objects.create(
             client=self.client_user,
             worker=self.worker_user,
             service_category=self.category,
             address=self.address,
             status=Order.ACCEPTED,
-            # A worker was accepted 2h ago and never showed up.
-            accepted_at=timezone.now() - timedelta(hours=2),
-            created_at=timezone.now() - timedelta(hours=3),
+            # A worker was accepted 25h ago and never showed up — past
+            # the 24-hour window, so the cancel is open to the client.
+            accepted_at=timezone.now() - timedelta(hours=accepted_hours),
+            created_at=timezone.now() - timedelta(hours=accepted_hours + 1),
         )
 
     def _pending_order(self):
@@ -257,8 +258,24 @@ class OrderCancellationReasonTests(APITestCase):
         self.assertIsNotNone(order.cancelled_at)
         self.assertFalse(self.admin_user.notifications.exists())
 
+    def test_cancel_before_the_window_elapses_is_rejected(self):
+        """Inside the 24-hour window the client cannot cancel an accepted
+        order at all — the cancel only opens once the worker is genuinely
+        late, and only then is it charged to them."""
+        order = self._accepted_order(accepted_hours=2)
+
+        resp = self._cancel(order)
+
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("24 hours", resp.data["error"])
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.ACCEPTED)
+        self.assertIsNone(order.cancellation_reason)
+        self.assertFalse(self.admin_user.notifications.exists())
+
     def test_cancel_after_accept_window_is_recorded_as_worker_delay(self):
-        """Reaching the ACCEPTED branch at all means the 1-hour window has
+        """Reaching the ACCEPTED branch at all means the 24-hour window has
         elapsed, so the cancellation is charged to the worker — recorded and
         pushed to every admin whether or not the client sent a reason. (The
         mobile app's order-card cancel path sends no reason at all.)"""
@@ -366,6 +383,8 @@ class CancellationReasonBackfillTests(APITestCase):
 
     def test_cancelled_at_or_after_the_one_hour_window_is_worker_delay(self):
         # Accepted 3h ago, cancelled 2h ago → exactly one hour elapsed.
+        # The backfill keeps the historical 1-hour rule its rows were
+        # cancelled under; the live endpoint now uses 24 hours.
         accepted_at = timezone.now() - timedelta(hours=3)
         order = self._cancelled(
             accepted_at=accepted_at,

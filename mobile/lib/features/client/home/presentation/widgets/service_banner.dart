@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:mongez/core/widgets/app_network_image.dart';
 import 'package:mongez/core/widgets/favorite_button.dart';
 import 'package:mongez/features/shared/workers/data/models/worker_model.dart';
-import 'package:mongez/generated/l10n.dart';
 
 class ServiceBanner extends StatelessWidget {
   final WorkerModel worker;
@@ -37,20 +36,15 @@ class ServiceBanner extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            top: 10,
-            left: 12,
-            child: AvailabilityPill(isAvailable: worker.isAvailable),
-          ),
           if (isCustomer)
-            Positioned(
+            PositionedDirectional(
               top: 6,
-              right: 6,
+              end: 6,
               child: FavoriteButton(workerId: worker.userId ?? worker.id),
             ),
-          Positioned(
+          PositionedDirectional(
             bottom: -30,
-            left: 16,
+            start: 16,
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -80,43 +74,6 @@ class ServiceBanner extends StatelessWidget {
                       : Icon(Icons.person, size: 26, color: cs.primary),
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class AvailabilityPill extends StatelessWidget {
-  final bool isAvailable;
-  const AvailabilityPill({super.key, required this.isAvailable});
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = S.of(context);
-    final color = isAvailable ? const Color(0xFF16A34A) : const Color(0xFF9CA3AF);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            isAvailable ? lang.availableStatus : lang.busyStatus,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 10.5,
             ),
           ),
         ],

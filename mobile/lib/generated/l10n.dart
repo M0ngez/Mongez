@@ -2125,10 +2125,10 @@ class S {
     );
   }
 
-  /// `You can cancel the order within one hour after the technician accepts.`
+  /// `You can cancel the order within 24 hours after the technician accepts.`
   String get cancelWithinHour {
     return Intl.message(
-      'You can cancel the order within one hour after the technician accepts.',
+      'You can cancel the order within 24 hours after the technician accepts.',
       name: 'cancelWithinHour',
       desc: '',
       args: [],

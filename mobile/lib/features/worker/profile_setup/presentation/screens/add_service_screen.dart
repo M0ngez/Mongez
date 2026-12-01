@@ -125,7 +125,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage),
-              backgroundColor: Colors.red,
+              backgroundColor: colorScheme.error,
             ),
           );
         }
@@ -157,12 +157,6 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                     DropdownButtonFormField<int>(
                       decoration: InputDecoration(
                         hintText: lang.selectCategory,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14,
-                        ),
                       ),
                       // Only pass the pre-filled id when it actually
                       // exists in the loaded list, otherwise Flutter
@@ -185,11 +179,11 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                   else
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14,
+                        horizontal: 16, vertical: 16,
                       ),
                       decoration: BoxDecoration(
-                        border: Border.all(color: colorScheme.outline),
-                        borderRadius: BorderRadius.circular(12),
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Center(
                         child: SizedBox(
@@ -209,12 +203,6 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                     decoration: InputDecoration(
                       hintText: lang.yearsOfExperience,
                       suffixText: lang.years,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14,
-                      ),
                     ),
                     validator: (v) {
                       final text = v?.trim() ?? '';
@@ -235,42 +223,22 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                     maxLength: 500,
                     decoration: InputDecoration(
                       hintText: lang.descriptionHint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14,
-                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  SwitchListTile(
-                    title: Text(lang.availableForWork),
-                    value: _isAvailable,
-                    onChanged: (v) => setState(() => _isAvailable = v),
-                    contentPadding: EdgeInsets.zero,
                   ),
                   const SizedBox(height: 30),
 
                   SizedBox(
                     width: double.infinity,
-                    height: 50,
+                    height: 52,
                     child: ElevatedButton(
                       onPressed: isLoading || isFetchingProfile
                           ? null
                           : _onSubmit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
                       child: isLoading || isFetchingProfile
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 24, width: 24,
                               child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white,
+                                strokeWidth: 2, color: colorScheme.onPrimary,
                               ),
                             )
                           : Text(
@@ -279,7 +247,6 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                                   : widget.pendingAuth != null
                                       ? lang.createProfile
                                       : lang.addService,
-                              style: TextStyle(color: colorScheme.onPrimary),
                             ),
                     ),
                   ),

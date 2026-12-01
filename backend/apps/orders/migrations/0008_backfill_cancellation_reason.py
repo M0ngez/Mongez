@@ -17,6 +17,11 @@ recorded:
   * anything else (cancelled inside the window, which only an admin
     override can do) → no evidence the worker was at fault → OTHER
 
+The one-hour threshold is the rule those rows were actually cancelled
+under, so it is deliberately left as shipped: this migration only rewrites
+orders cancelled before the endpoint started unlocking the cancel after 24
+hours.
+
 Runs as a Python loop rather than a single UPDATE so the one-hour
 comparison behaves identically on every supported database, and so it can
 be run twice without double-writing (it only touches blank rows).

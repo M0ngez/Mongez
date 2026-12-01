@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mongez/core/theme/app_colors.dart';
 import 'package:mongez/features/client/order/data/models/order_model.dart';
 import 'package:mongez/features/client/order/presentation/cubit/customer_orders_cubit.dart';
 import 'package:mongez/features/client/order/presentation/screens/rate_order_screen.dart';
@@ -59,24 +60,35 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     }
     final acceptedAt = DateTime.tryParse(_order.acceptedAt!);
     if (acceptedAt == null) return;
-    final deadline = acceptedAt.toUtc().add(const Duration(hours: 1));
+    final deadline = acceptedAt.toUtc().add(const Duration(hours: 24));
 
     void tick() {
       final now = DateTime.now().toUtc();
       final diff = deadline.difference(now);
       if (!mounted) return;
       if (diff.isNegative) {
+        if (_lateCancelReady) {
+          _countdownTimer?.cancel();
+          return;
+        }
         _countdownTimer?.cancel();
         setState(() {
           _remaining = Duration.zero;
           _lateCancelReady = true;
         });
-      } else {
-        setState(() {
-          _remaining = diff;
-          _lateCancelReady = false;
-        });
+        return;
       }
+      // Round up to the next whole minute so the label counts down in whole
+      // minutes (24:00 → 0:01) and never shows 0:00 while time is left, and
+      // only rebuild when the displayed minute actually changes (or when a
+      // stale late-flag has to be cleared) — the timer still ticks every
+      // second so the late-cancel state lands on time.
+      final shown = Duration(minutes: (diff.inSeconds + 59) ~/ 60);
+      if (!_lateCancelReady && _remaining == shown) return;
+      setState(() {
+        _remaining = shown;
+        _lateCancelReady = false;
+      });
     }
 
     tick();
@@ -110,10 +122,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final photos = _order.attachments.where((a) => a.isImage).toList();
     final audios = _order.attachments.where((a) => a.isAudio).toList();
 
+    final isLight = theme.brightness == Brightness.light;
+
     return Scaffold(
       appBar: CustomAppBar(title: lang.requestDetails),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -122,9 +136,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: theme.cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: cs.outline.withValues(alpha: 0.4)),
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: isLight ? AppShadows.card : AppShadows.cardDark,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,10 +156,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               '#${_order.id}',
-                              style: textTheme.bodySmall?.copyWith(
+                              style: textTheme.labelMedium?.copyWith(
                                 color: cs.onSurface.withValues(alpha: 0.55),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -222,7 +238,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
             // ─── Attachments: photos ───────────────────────────────────
             if (photos.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               AttachmentsHeader(
                 icon: Icons.photo_library_outlined,
                 title: lang.photosCount(photos.length),
@@ -233,7 +249,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
             // ─── Attachments: voice notes ──────────────────────────────
             if (audios.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               AttachmentsHeader(
                 icon: Icons.mic_none_outlined,
                 title: lang.voiceNotesCount(audios.length),
@@ -245,25 +261,29 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   )),
             ],
             if (widget.isCustomer && _order.status == OrderStatus.waitingConfirmation) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.purple.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.highlight.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.check_circle, color: Colors.purple, size: 20),
+                        const Icon(Icons.check_circle,
+                            color: AppColors.highlight, size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             S.of(context).workerMarkedFinished,
-                            style: TextStyle(color: Colors.purple.shade700),
+                            style: textTheme.labelLarge?.copyWith(
+                              color: AppColors.highlight,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -271,16 +291,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
-                      height: 44,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: () => _doConfirmCompletion(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
                         child: Text(S.of(context).confirmCompletion),
                       ),
                     ),
@@ -289,22 +302,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               ),
             ],
             if (widget.isCustomer && _order.status == OrderStatus.completed) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               if (_order.isRated)
                 _buildRatedBanner(context)
               else
                 SizedBox(
                   width: double.infinity,
-                  height: 48,
+                  height: 52,
                   child: ElevatedButton.icon(
                     onPressed: () => _navigateToRateOrder(context),
-                    icon: const Icon(Icons.star_half),
+                    icon: const Icon(Icons.star_half_rounded),
                     label: Text(S.of(context).rateOrder),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
                   ),
                 ),
             ],
@@ -330,13 +338,22 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Widget _infoRow(IconData icon, String text) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: Colors.grey),
+          Icon(icon, size: 16, color: cs.primary),
           const SizedBox(width: 8),
-          Expanded(child: Text(text)),
+          Expanded(
+            child: Text(
+              text,
+              style: tt.bodyMedium?.copyWith(
+                color: cs.onSurface.withValues(alpha: 0.8),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -348,7 +365,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
     // No reason is collected here on purpose: the backend derives it from
     // *when* the cancel became possible (before any accept = client cancel,
-    // after the 1-hour window = worker delay), so asking would only gather
+    // after the 24-hour window = worker delay), so asking would only gather
     // an answer it deliberately ignores.
     showDialog(
       context: context,
@@ -374,20 +391,24 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Widget _buildRatedBanner(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.success.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 20),
+          const Icon(Icons.check_circle, color: AppColors.success, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               S.of(context).ratingSubmitted,
-              style: TextStyle(color: Colors.green.shade700),
+              style: tt.labelLarge?.copyWith(
+                color: AppColors.success,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
